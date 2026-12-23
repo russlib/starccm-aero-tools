@@ -13,14 +13,15 @@ The videos are on YouTube, so they need internet.
 
 **There is no script for this yet.** A run is a folder in `site/runs/`, laid out like `site/runs/example/`:
 
-- `run.json` gives the job number and lists the data files the run has. A part of the page with no file stays empty.
-- `runs.json`, `history.json` and `engineering.json` hold the run's details, its force history and its final numbers.
+- `run.json` (required) gives the job number, up to 18 digits, and lists the data files the run has.
+- `runs.json` (required) holds the run's details. `history.json` is its force history and `engineering.json` its final
+  numbers. Any other file can be left out, and that part of the page stays empty.
 - `images/` holds the pictures. The `*-stills*.json` files say which picture goes where.
 
-Every data file names its job number. The page refuses a file whose number differs from `run.json` and says so at
+Every data file except `chains.json` names its job number. The page refuses a file whose number differs from `run.json` and says so at
 the top. It also says so when the force history is missing.
 
-Open it with `python viewer/start.py --run NAME`. Names use lowercase letters, numbers and hyphens.
+Open it with `python viewer/start.py --run NAME`. Names use lowercase letters and numbers, with single hyphens between them.
 
 Start from an empty folder, not a copy of the example. Copy numbers from your own STAR-CCM+ reports: if an example
 value is left under your job number, the page cannot tell. Git ignores every run folder except the example, so yours

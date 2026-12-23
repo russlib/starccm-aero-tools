@@ -12,7 +12,7 @@ import { normalizeRunRequest } from '../lib/run-policy.mjs';
 import { validateRunName, SOLVE_LAUNCH_MIN_SECONDS } from '../lib/validation.mjs';
 
 const runPython = (args, options) => spawnSync(process.platform === 'win32' ? 'py' : 'python3',
-  [...(process.platform === 'win32' ? ['-3.11'] : []), ...args], { windowsHide: true, ...options });
+  [...(process.platform === 'win32' ? ['-3'] : []), ...args], { windowsHide: true, ...options });
 
 function plan(mode = 'mesh-solve') {
   const source = { path: 'C:\\Cases\\original.sim', sha256: 'a'.repeat(64), size_bytes: 100 };
@@ -108,8 +108,10 @@ print(json.dumps(dict(rate=run_job.HASH_BYTES_PER_SECOND, floor=run_job.MESHED_O
     const expected = Math.floor(input.resources.hours * 3600) - reserve;
     assert.equal(actual.walls[index], Math.max(1, expected), `runner reserve drift for ${JSON.stringify(input.resources)}`);
   }
-  // This admission rule is scoped to mesh modes; existing solve behavior remains.
+  // A saved-mesh solve needs time to hash, start STAR and load the file before it can iterate.
   const solve = plan('solve'); solve.resources.hours = 0.01;
+  assert.throws(() => buildPackage(solve), /Solve walltime too short: allow at least 421 seconds/);
+  solve.resources.hours = 421 / 3600;
   assert.doesNotThrow(() => buildPackage(solve));
   const huge = plan(); huge.source.size_bytes = Number.MAX_SAFE_INTEGER; huge.resources.hours = 24;
   assert.throws(() => buildPackage(huge), /Mesh walltime too short/);
@@ -572,7 +574,7 @@ test('run names accepted by launcher normalization remain usable in comments, sl
 test('package guard agrees with launcher wall-time rounding for non-whole-minute hours (#321)', async t => {
   const bytes = Buffer.from('synthetic fixture, not CFD');
   const sha = createHash('sha256').update(bytes).digest('hex');
-  for (const [hours, expectedSeconds] of [[0.66, 2400], [4.4, 15840], [1 / 3, 1200], [0.01, 60]]) {
+  for (const [hours, expectedSeconds] of [[0.66, 2400], [4.4, 15840], [1 / 3, 1200], [0.121, 480]]) {
     for (const deferred of [false, true]) {
       const root = await mkdtemp(path.join(os.tmpdir(), 'fir-wall-round-'));
       t.after(() => rm(root, { recursive: true, force: true }));

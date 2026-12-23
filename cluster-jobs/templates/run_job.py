@@ -623,7 +623,10 @@ def run(command):
     signal.signal(signal.SIGINT, terminate)
     try:
         if plan['mode'] != 'mesh-solve':
-            last = session(command)
+            # Staging the input can use up the time a solve needs just to load it.
+            last = session(command, need=SOLVE_LAUNCH_MIN_SECONDS if plan['mode'] == 'solve' else 0)
+            if last['late']:
+                collector.error('Walltime guard: too little time left to start STAR and load the file; the solve was not started.')
             if job['terminated']:
                 collector.error('Job cancelled during the solve; retained latest completed checkpoint.'
                                 if plan['mode'] == 'solve' else 'Job cancelled during meshing.')

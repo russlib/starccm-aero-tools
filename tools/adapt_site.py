@@ -62,6 +62,8 @@ def main():
     args = parser.parse_args()
     config = load(args.config)
     git = ['git', '-C', str(ROOT)]
+    if not (ROOT / '.git').exists():
+        raise SystemExit('This needs a Git copy. In this folder run: git init, git add -A, git commit -m "Original". Then try again.')
     if args.apply and subprocess.check_output([*git, 'status', '--porcelain', '--untracked-files=no']):
         raise SystemExit('Commit or stash your changes first, so this edit is easy to review and undo.')
     files = total = 0

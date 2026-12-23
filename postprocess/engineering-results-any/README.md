@@ -1,4 +1,4 @@
-﻿# Extract CoP and vertical ClA from a completed solve
+# Extract CoP and vertical ClA from a completed solve
 
 The package never solves, initializes, clears, remeshes or saves a simulation.
 STAR opens a unique node-local disposable copy with autosave disabled. Original
@@ -9,8 +9,11 @@ and copy must pass SHA-256 and metadata checks before and after extraction.
 From the repository root on Windows:
 
 ```powershell
-py -3.11 postprocess/engineering-results-any/engineering_operator.py prepare 65441349 --date 20261017 --result-path /scratch/cfdreader/aero/my-run/results/65441349/result.sim --expected-iteration 2000 --expected-cells 254574767
+py -3 postprocess/engineering-results-any/engineering_operator.py prepare 65441349 --date 20261017 --result-path /scratch/cfdreader/aero/my-run/results/65441349/result.sim --expected-iteration 2000 --expected-cells 254574767
 ```
+
+The path uses the second account, `cfdreader`. If your own account owns the result, put your username in the path
+and add `--fir-user YOUR_USERNAME`; the two must match.
 
 This creates an **offline pending plan**, not a readiness claim, in
 `postprocess/engineering-results-any/.state/65441349/`. Optional
@@ -22,6 +25,8 @@ Before submission, a separately authorized operator must compile the prepared
 `ExtractEngineeringResults.java` against an installed Siemens 20.04.007-R8
 SDK without running STAR, inspect the exact saved names, and review the package.
 Local javac tests compile only the actual discovery helper, not STAR APIs.
+
+Submitting asks for one node with 192 cores and 725 GiB for up to two hours, so up to 384 core-hours. Get approval first.
 
 Later, from Linux or WSL with the same package and `.state` plan, Python 3.11+ and an SSH
 connection you opened with `ssh -M -S ~/.ssh/cluster-USER USER@HOST`:
@@ -55,6 +60,12 @@ python3 postprocess/engineering-results-any/qualify_snapshot.py postprocess/engi
 Submit/recover stores that resolved package inspection locally. Fetch/output
 files are create-only. Qualification preserves the website contract; it does
 not publish. Other completed solves can supply their own optional pins.
+
+The qualified file holds checked raw values. To get ClA, drag area and front/rear balance, pass it through
+`validateEngineeringResults` and then `deriveEngineeringResults` in `postprocess/shared/engineering-results.mjs`;
+`test_qualify_snapshot.py` has a working example. Two balances come out: one from the axles saved in the file, and
+`reference_balance` from `DESIGN_WHEELBASE_M`, which is an example value until you set your own. x points forward
+and downforce is along -z.
 
 ## Definitions and discovery
 
@@ -118,7 +129,7 @@ cache. Existing protected license values stay redacted.
 ## Local verification
 
 ```powershell
-py -3.11 -m unittest discover -s postprocess/engineering-results-any -p "test_*.py"
+py -3 -m unittest discover -s postprocess/engineering-results-any -p "test_*.py"
 ```
 
 Evidence tier: **fixture/local**. Tests use small synthetic files and mocked

@@ -20,6 +20,7 @@ licence and `.sim` file.
 | [`postprocess/engineering-results-any/`](postprocess/engineering-results-any/README.md) | Gets downforce, drag, centre of pressure and ClA out of a finished run | STAR-CCM+, Slurm |
 | [`viewer/`](viewer/README.md) | Shows a finished run as a web page on your own computer. Opens with a real example run. | Python 3 |
 | [`workstation/star-pod.sh`](workstation/star-pod.sh) | Starts STAR-CCM+ with a Power-on-Demand key on one Linux or WSL computer | STAR-CCM+ |
+| [`workstation/SmallSolve.java`](workstation/SmallSolve.java) | Runs exactly 5 iterations on a copy, to test a licence and time a run | STAR-CCM+ |
 | [`tools/adapt_site.py`](tools/adapt_site.py) | Swaps the placeholder account and cluster names for yours | Python 3 |
 | [`docs/`](docs/) | [Setup guide](docs/START-WITH-AI.md), [what to change](docs/ADAPTING.md), [run sizing](docs/run-sizing.md), [failures to avoid](docs/LESSONS.md) | nothing |
 
@@ -40,6 +41,7 @@ Slurm; the setup guide explains which parts still help there.
 ## Tests
 
 They need Python 3.12 or newer, Node.js 24 and a JDK (21 is what STAR-CCM+ 20.04 uses). They do not need STAR-CCM+.
+On Windows, install Git for Windows in its usual place and run these in Git Bash.
 
 ```sh
 (cd cluster-jobs && npm test)
