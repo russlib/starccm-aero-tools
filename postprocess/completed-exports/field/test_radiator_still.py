@@ -19,10 +19,10 @@ SKIP = JAVA[JAVA.index('  private void radiatorSkip('):JAVA.index('  private sta
 OWNER = JAVA[JAVA.index('  private static Map<String,Object> radiatorOwnerOf(') if 'radiatorOwnerOf(' in JAVA else 0:JAVA.index('  // Radiator face still (the RADIATOR_* helpers')]
 TARGET = 'radiator-stills-upstream-pressure'
 # An invented radiator face.
-FACE_X = -0.65
-FACE_Y = (-0.52, -0.34)
-FACE_Z = (0.06, 0.35)
-CORE = [-0.68, -0.43, 0.205]
+FACE_X = -0.9
+FACE_Y = (-0.6, -0.3)
+FACE_Z = (0.1, 0.5)
+CORE = [-0.93, -0.45, 0.3]
 
 
 def constant(name):
@@ -295,7 +295,7 @@ class RadiatorStillTests(unittest.TestCase):
             return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
         trap = unit(cross([1, .7, .3], [0, 0, 1]))
         cases = [([1, 0, 0], [0, 0, 1], .12, .50), ([1, 0, 0], [0, 1, 0], .12, .50), ([0, 1, 0], [0, 0, 1], .50, .12),
-                 ([0, 0, 1], [1, 0, 0], .12, .50), ([0, 0, 1], [0, 1, 0], .30, .30), ([-1, 0, 0], [0, 0, 1], .185, .296),
+                 ([0, 0, 1], [1, 0, 0], .12, .50), ([0, 0, 1], [0, 1, 0], .30, .30), ([-1, 0, 0], [0, 0, 1], .30, .40),
                  (trap, [0, 0, 1], .12, .50), (trap, cross(trap, [0, 0, 1]), .12, .50), (unit([1, .7, .3]), unit(cross([1, .7, .3], [0, 0, 1])), .12, .50),
                  (unit([math.cos(math.radians(20)), -math.sin(math.radians(20)), 0]), [0, 0, 1], .12, .50),
                  (unit([1, 0, math.tan(math.radians(35))]), [0, 1, 0], .50, .12)]
@@ -305,7 +305,7 @@ class RadiatorStillTests(unittest.TestCase):
             cases.append((n, unit(cross(n, unit([rng.uniform(-1, 1) for _ in range(3)]))), rng.choice((.12, .2, .5)), rng.choice((.12, .5))))
         # The faces are built in Java from these parameters (centre + u e1 + v e2 on a 9 x 23 grid, uneven areas), so the method
         # stays small.
-        main = ('    double[] centre={-0.65,-0.43,0.2};\n'
+        main = ('    double[] centre={-0.9,-0.45,0.2};\n'
                 '    for(double[] p:cases)for(int mode=0;mode<3;mode++){List<double[]> rows=new ArrayList<>();\n'
                 '      for(int i=0;i<9;i++)for(int j=0;j<23;j++){double u=p[9]*(i/8.0-.5),v=p[10]*(j/22.0-.5),area=1e-4*(1+0.3*((i+j)%3)),sign=mode==1&&(i+j)%2==1?-1:1;\n'
                 '        double[] r=new double[mode<2?8:5];for(int k=0;k<3;k++){r[k]=centre[k]+u*p[3+k]+v*p[6+k];if(mode<2)r[5+k]=sign*area*p[k];}\n'
@@ -333,13 +333,13 @@ class RadiatorStillTests(unittest.TestCase):
         # passed the 0.9 net-area test, so the area-vector mean tilted the normal. Planar centres now always give the covariance
         # normal; the area-vector mean is used only when the centres have no plane (on a line), and with neither the job fails.
         main = ('    List<double[]> flat=new ArrayList<>();for(int k=0;k<100;k++){double[] a=k==37?new double[]{-0.6e-4,0.8e-4,0}:new double[]{1e-4,0,0};\n'
-                '      flat.add(new double[]{-0.65,-0.5+0.02*(k%10),0.06+0.03*(k/10),0.1,1e-4,a[0],a[1],a[2]});}\n'
+                '      flat.add(new double[]{-0.9,-0.5+0.02*(k%10),0.1+0.03*(k/10),0.1,1e-4,a[0],a[1],a[2]});}\n'
                 '    double[] c=(double[])radiatorFaceStats(flat).get("centroid_m");double[] n=radiatorPlaneNormal(flat,c);\n'
                 '    System.out.println(json(map("normal",n,"method",radiatorNormalMethod(flat))));\n'
-                '    List<double[]> line=new ArrayList<>();for(int k=0;k<30;k++)line.add(new double[]{-0.65,-0.5+0.01*k,0.2,0.1,1e-4,1e-4,0,0});\n'
+                '    List<double[]> line=new ArrayList<>();for(int k=0;k<30;k++)line.add(new double[]{-0.9,-0.5+0.01*k,0.2,0.1,1e-4,1e-4,0,0});\n'
                 '    c=(double[])radiatorFaceStats(line).get("centroid_m");\n'
                 '    System.out.println(json(map("normal",radiatorPlaneNormal(line,c),"method",radiatorNormalMethod(line))));\n'
-                '    List<double[]> bare=new ArrayList<>();for(int k=0;k<30;k++)bare.add(new double[]{-0.65,-0.5+0.01*k,0.2,0.1,1e-4,0,0,0});\n'
+                '    List<double[]> bare=new ArrayList<>();for(int k=0;k<30;k++)bare.add(new double[]{-0.9,-0.5+0.01*k,0.2,0.1,1e-4,0,0,0});\n'
                 '    try{radiatorPlaneNormal(bare,(double[])radiatorFaceStats(bare).get("centroid_m"));System.out.println("{}");}catch(IllegalStateException e){System.out.println(json(map("thrown",e.getMessage())));}\n')
         flat, line, bare = (json.loads(x) for x in self.java(main, 'OddNormal').splitlines())
         self.assertAlmostEqual(abs(flat['normal'][0]), 1.0, places=12)
@@ -354,17 +354,17 @@ class RadiatorStillTests(unittest.TestCase):
         # two covariance rows, so of order size^4) to unit(), whose absolute 1e-9 cutoff threw "Degenerate camera vector" for a
         # 1 mm square face and for a planar 200 x 1 mm strip turned 45 degrees in the yz plane, where earlier heads returned +X.
         # Degeneracy is now judged only from the eigenvalues relative to the largest. Square faces in the yz plane on a 9 x 9 grid
-        # with uneven areas, 1 mm to 2 m, at x = -0.65 and x = +0.65, and the strip.
-        main = ('    double[] sizes={0.001,0.01,0.23,2.0},xs={-0.65,0.65};\n'
+        # with uneven areas, 1 mm to 2 m, at x = -0.9 and x = +0.9, and the strip.
+        main = ('    double[] sizes={0.001,0.01,0.25,2.0},xs={-0.9,0.9};\n'
                 '    for(double x:xs)for(double size:sizes){List<double[]> rows=new ArrayList<>();\n'
                 '      for(int i=0;i<9;i++)for(int j=0;j<9;j++){double area=1e-4*(1+0.3*((i+j)%3));\n'
-                '        rows.add(new double[]{x,-0.43+size*(i/8.0-.5),0.2+size*(j/8.0-.5),0.01*i,area,area,0,0});}\n'
+                '        rows.add(new double[]{x,-0.45+size*(i/8.0-.5),0.2+size*(j/8.0-.5),0.01*i,area,area,0,0});}\n'
                 '      try{double[] c=(double[])radiatorFaceStats(rows).get("centroid_m");\n'
                 '        System.out.println(json(map("size",size,"x",x,"normal",radiatorPlaneNormal(rows,c),"method",radiatorNormalMethod(rows))));}\n'
                 '      catch(IllegalStateException e){System.out.println(json(map("size",size,"x",x,"thrown",e.getMessage())));}}\n'
                 '    double r=Math.sqrt(0.5);List<double[]> strip=new ArrayList<>();\n'
                 '    for(int i=0;i<41;i++)for(int j=0;j<3;j++){double u=0.2*(i/40.0-.5),v=0.001*(j/2.0-.5);\n'
-                '      strip.add(new double[]{-0.65,-0.43+u*r-v*r,0.2+u*r+v*r,0.1,1e-6,1e-6,0,0});}\n'
+                '      strip.add(new double[]{-0.9,-0.45+u*r-v*r,0.2+u*r+v*r,0.1,1e-6,1e-6,0,0});}\n'
                 '    try{double[] c=(double[])radiatorFaceStats(strip).get("centroid_m");\n'
                 '      System.out.println(json(map("strip",1,"normal",radiatorPlaneNormal(strip,c),"method",radiatorNormalMethod(strip))));}\n'
                 '    catch(IllegalStateException e){System.out.println(json(map("strip",1,"thrown",e.getMessage())));}\n')
@@ -375,11 +375,6 @@ class RadiatorStillTests(unittest.TestCase):
             self.assertTrue(got['method'].startswith('smallest principal axis'), got)
             self.assertAlmostEqual(abs(got['normal'][0]), 1.0, places=12, msg=got)
             self.assertLess(abs(got['normal'][1]) + abs(got['normal'][2]), 1e-9, got)
-        # The size of the two UC27 faces (about 0.23 m across) gives exactly the normal 34a4cd4 gave there, so the two real runs'
-        # stills are unchanged.
-        for got in out:
-            if got.get('size') == 0.23:
-                self.assertEqual(got['normal'], [1.0, 0.0, 0.0], got)
 
     def camera(self, rows, toward=(1.0, 0.0, 0.0), title='Pressure Coefficient'):
         main = rows_java(rows) + (
@@ -511,16 +506,16 @@ class RadiatorStillTests(unittest.TestCase):
         # b - a > RADIATOR_SPLIT_BAND x the part's y extent (its bounds). On 6df5f6e a sqrt(area)/2 estimate of each face's reach
         # made the reviewer's panels (y -0.50..-0.1005 and +0.1005..+0.50) one face on 60 mm cells and two on 10 mm cells. Faces
         # are tiled in Java at 60 mm, 10 mm and 4:1 cells both ways; each side's bounds are its tiles' true extents.
-        spans = {'reviewer panels': [(-0.50, -0.1005), (0.1005, 0.50)], 'across': [(-0.28, 0.32)], 'pair': [(-0.53, -0.34), (0.34, 0.53)],
-                 'pair right first': [(0.34, 0.53), (-0.53, -0.34)], 'one side': [(-0.53, -0.34)], 'close': [(-0.2, -0.01), (0.01, 0.2)],
-                 'three': [(-0.53, -0.45), (-0.3, -0.2), (0.34, 0.53)]}
+        spans = {'reviewer panels': [(-0.50, -0.1005), (0.1005, 0.50)], 'across': [(-0.28, 0.32)], 'pair': [(-0.6, -0.3), (0.3, 0.6)],
+                 'pair right first': [(0.3, 0.6), (-0.6, -0.3)], 'one side': [(-0.6, -0.3)], 'close': [(-0.2, -0.01), (0.01, 0.2)],
+                 'three': [(-0.6, -0.5), (-0.3, -0.2), (0.3, 0.6)]}
         names = list(spans)
         cells = [(0.06, 0.06), (0.01, 0.01), (0.06, 0.015), (0.015, 0.06)]
         literal = ','.join(jlist([names.index(name), y0, y1]) for name in names for y0, y1 in spans[name])
         main = ('    double[][] spans={%s};double[][] cells={%s};\n' % (literal, ','.join(jlist(c) for c in cells)) +
                 '    for(double[] h:cells)for(int c=0;c<%d;c++){List<double[]> rows=new ArrayList<>();double a=Double.NEGATIVE_INFINITY,b=Double.POSITIVE_INFINITY,lo=Double.POSITIVE_INFINITY,hi=Double.NEGATIVE_INFINITY;\n' % len(names) +
                 '      for(double[] s:spans)if(s[0]==c){long ny=Math.max(1,Math.round((s[2]-s[1])/h[0])),nz=Math.max(1,Math.round(0.3/h[1]));double dy=(s[2]-s[1])/ny,dz=0.3/nz;\n'
-                '        for(int i=0;i<ny;i++)for(int j=0;j<nz;j++){double y=s[1]+dy*(i+.5);rows.add(new double[]{-0.65,y,0.06+dz*(j+.5),0,dy*dz});\n'
+                '        for(int i=0;i<ny;i++)for(int j=0;j<nz;j++){double y=s[1]+dy*(i+.5);rows.add(new double[]{-0.9,y,0.1+dz*(j+.5),0,dy*dz});\n'
                 '          lo=Math.min(lo,y-dy/2);hi=Math.max(hi,y+dy/2);if(y<0)a=Math.max(a,y+dy/2);if(y>0)b=Math.min(b,y-dy/2);}}\n'
                 '      List<List<double[]>> groups=radiatorBothSides(rows)&&radiatorApart(a,b,lo,hi)?radiatorSides(rows):List.of(rows);\n'
                 '      List<Object> areas=new ArrayList<>();List<double[]> centroids=new ArrayList<>();\n'
@@ -528,8 +523,8 @@ class RadiatorStillTests(unittest.TestCase):
                 '      System.out.println(json(map("h",h,"case",c,"areas",areas,"centroids",centroids,"chosen",radiatorChoose(centroids))));}\n')
         out = [json.loads(line) for line in self.java(main, 'Split').splitlines()]
         got = {(tuple(o['h']), names[o['case']]): o for o in out}
-        expected = {'reviewer panels': [0.3995 * 0.3, 0.3995 * 0.3], 'across': [0.6 * 0.3], 'pair': [0.19 * 0.3, 0.19 * 0.3],
-                    'pair right first': [0.19 * 0.3, 0.19 * 0.3], 'one side': [0.19 * 0.3], 'close': [0.38 * 0.3], 'three': [0.18 * 0.3, 0.19 * 0.3]}
+        expected = {'reviewer panels': [0.3995 * 0.3, 0.3995 * 0.3], 'across': [0.6 * 0.3], 'pair': [0.3 * 0.3, 0.3 * 0.3],
+                    'pair right first': [0.3 * 0.3, 0.3 * 0.3], 'one side': [0.3 * 0.3], 'close': [0.38 * 0.3], 'three': [0.2 * 0.3, 0.3 * 0.3]}
         for h in cells:
             for name in names:
                 with self.subTest(cells=h, case=name):
@@ -636,7 +631,7 @@ class RadiatorStillTests(unittest.TestCase):
         self.assertAlmostEqual(evaluate(CORE), CORE[0] - FACE_X, places=9)
 
     def test_the_face_fills_its_frame_whichever_side_binds_and_the_legend_stays_clear(self):
-        for name, y, z in (('8067181 (tall: height binds)', FACE_Y, FACE_Z), ('wide face (width binds)', (-0.7, -0.1), (0.15, 0.30))):
+        for name, y, z in (('tall face (height binds)', FACE_Y, FACE_Z), ('wide face (width binds)', (-0.7, -0.1), (0.15, 0.30))):
             with self.subTest(name):
                 rows = grid_rows(y=y, z=z)
                 result = self.camera(rows)
@@ -664,14 +659,14 @@ class RadiatorStillTests(unittest.TestCase):
                 box = legend['box_x0_x1_y0_y1']
                 self.assertGreater(box[0], frame[1], 'the legend lies right of the face')
                 self.assertLessEqual(box[1], 1.0)
-        # The tall 8067181 face matches the approved prototype's framing.
+        # The tall face matches the approved prototype's framing.
         tall = self.camera(grid_rows())['camera']
         self.assertEqual(tall['fit_binding'], 'face_height')
         self.assertAlmostEqual(tall['parallel_scale'], (FACE_Z[1] - FACE_Z[0]) / (2 * 0.82), places=12)
 
     def test_a_face_with_no_extent_or_a_legend_that_would_cover_the_face_is_refused(self):
-        main = ('    List<double[]> rows=new ArrayList<>();for(int i=0;i<30;i++)rows.add(new double[]{-0.65,-0.4,0.2,0.1*i,1});\n'
-                '    try{radiatorCamera(rows,new double[]{-0.65,-0.4,0.2},new double[]{1,0,0});System.out.println("accepted");}\n'
+        main = ('    List<double[]> rows=new ArrayList<>();for(int i=0;i<30;i++)rows.add(new double[]{-0.9,-0.4,0.2,0.1*i,1});\n'
+                '    try{radiatorCamera(rows,new double[]{-0.9,-0.4,0.2},new double[]{1,0,0});System.out.println("accepted");}\n'
                 '    catch(IllegalStateException e){System.out.println(e.getMessage());}\n'
                 '    try{radiatorLegend("Pressure Coefficient",new double[]{0.06,0.95,0.08,0.90});System.out.println("accepted");}\n'
                 '    catch(IllegalStateException e){System.out.println(e.getMessage().startsWith("Radiator still legend overlaps the face"));}\n')

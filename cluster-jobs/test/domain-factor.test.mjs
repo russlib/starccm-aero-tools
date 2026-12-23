@@ -194,7 +194,7 @@ public class DomainHarness {
   public static class SolidModelPart extends Named {SolidModelPart(String n){super(n);}}
   public static class SymmetryBoundary {} public static class WallBoundary {} public static class FluidRegion {} public static class SolidRegion {}
   public static class LocalAxis {Object cs;LocalAxis(Object cs){this.cs=cs;}public LocalAxis getModelPartValue(){return this;}public Object getCoordinateSystem(){return cs;}}
-  public static class CylindricalCoordinateSystem extends Named {Coordinate origin;CylindricalCoordinateSystem(String n,Object parent,double y){super(n);origin=new Coordinate(parent,0,y,.22);}public Coordinate getOrigin(){return origin;}}
+  public static class CylindricalCoordinateSystem extends Named {Coordinate origin;CylindricalCoordinateSystem(String n,Object parent,double y){super(n);origin=new Coordinate(parent,0,y,.25);}public Coordinate getOrigin(){return origin;}}
   public static class Boundary extends Named {Object type;Group surfaces=new Group(),values=new Group();Boundary(String n,Object t){super(n);type=t;}
     public Object getBoundaryType(){return type;}public Group getPartSurfaceGroup(){return surfaces;}public Group getValues(){return values;}}
   public static class Region extends Named {Object type;Group parts=new Group(),boundaries=new Group();Region(String n,Object t){super(n);type=t;}
@@ -205,9 +205,9 @@ public class DomainHarness {
   static Object[] build(String mode){
     List<Object> operations0=new ArrayList<>();
     boolean full=mode.startsWith("full");
-    double yhi=mode.equals("full-narrow")?16.5:full?16.5:0, ylo=mode.equals("full-narrow")?-.5:-16.5;
-    SimpleBlockPart block=new SimpleBlockPart(97209,-32,ylo,0,17.5,yhi,14);
-    if(mode.equals("local-frame"))block.c2=new Coordinate(new CartesianCoordinateSystem(),17.5,yhi,14);
+    double yhi=mode.equals("full-narrow")?15.0:full?15.0:0, ylo=mode.equals("full-narrow")?-.5:-15.0;
+    SimpleBlockPart block=new SimpleBlockPart(97209,-30,ylo,0,20,yhi,12);
+    if(mode.equals("local-frame"))block.c2=new Coordinate(new CartesianCoordinateSystem(),20,yhi,12);
     SubtractPartsOperation subtract=new SubtractPartsOperation("Subtract");MeshOperationPart fluidPart=new MeshOperationPart(subtract);
     SolidModelPart body=new SolidModelPart("Body 2");
     if(mode.equals("imported-target")){
@@ -231,7 +231,7 @@ public class DomainHarness {
     if(!symFace.equals("none")){Boundary b=new Boundary("Sym Plane",new SymmetryBoundary());b.surfaces.items.add(symFace.equals("sym")?sym:far);fluid.boundaries.items.add(b);}
     if(mode.equals("two-sided")||mode.equals("radiator-same-side")){
       // A second fluid region with its own block: across y=0 (the reviewer's two-region fixture) or a porous box below it.
-      SimpleBlockPart second=mode.equals("two-sided")?new SimpleBlockPart(50000,-32,0,0,17.5,16.5,14):new SimpleBlockPart(50000,.5,-.9,.1,1,-.5,.5);
+      SimpleBlockPart second=mode.equals("two-sided")?new SimpleBlockPart(50000,-30,0,0,20,15.0,12):new SimpleBlockPart(50000,.5,-.9,.1,1,-.5,.5);
       Region other=new Region(mode.equals("two-sided")?"Other Flow":"Radiator",mode.equals("two-sided")?new FluidRegion():new PorousRegion());other.parts.items.add(second);sim.regions.items.add(other);
     }
     if(mode.equals("radiator-cutters")||mode.startsWith("cutter-")){
@@ -254,9 +254,9 @@ public class DomainHarness {
     if(mode.equals("symmetry-unmapped")||mode.equals("half-plus-unmapped")){Boundary b=new Boundary("Side",new SymmetryBoundary());b.surfaces.items.add(new PartSurface("Other",fluidPart));fluid.boundaries.items.add(b);}
     Boundary tyres=new Boundary("Front Tires",new WallBoundary());fluid.boundaries.items.add(tyres);
     Object wheelFrame=mode.equals("axis-local")?new CartesianCoordinateSystem():LAB;
-    double[] axes=mode.equals("full-narrow")||mode.equals("two-sided")||mode.equals("axes-both-sides")?new double[]{-.62,.62}
+    double[] axes=mode.equals("full-narrow")||mode.equals("two-sided")||mode.equals("axes-both-sides")?new double[]{-.7,.7}
       // The reviewer's wind tunnel: a whole car centred at y=-8.25 m against nothing, the symmetry boundary on the y=0 wall.
-      :mode.equals("wind-tunnel")?new double[]{-8.87,-7.63,-8.87,-7.63}:new double[]{-.62,-.6};
+      :mode.equals("wind-tunnel")?new double[]{-8.95,-7.55,-8.95,-7.55}:new double[]{-.7,-.65};
     if(!mode.equals("no-axes"))for(double y:axes)tyres.values.items.add(new LocalAxis(new CylindricalCoordinateSystem("Wheel",wheelFrame,y)));
     ForceCoefficientReport cl=new ForceCoefficientReport();cl.parts.items.add(tyres);if(!mode.equals("no-cl"))sim.reports.cl=cl;
     List<Object> operations=new ArrayList<>();operations.add(subtract);operations.addAll(operations0);
@@ -292,17 +292,17 @@ public class DomainHarness {
   const decided = Object.fromEntries(result.stdout.trim().split(/\r?\n/).map(line => { const [mode, kind, reason, fluid, detail, fluidParts] = line.split('|'); parts[mode] = fluidParts; return [mode, { kind, reason, fluid, detail }]; }));
   const unreadable = 'car or fluid y bounds unreadable', failed = 'domain detection failed (IllegalStateException)';
   // Nov 21 shape: a symmetry boundary on the block's y=0 face is a half car.
-  assert.deepEqual(decided.half, { kind: 'half', reason: HALF.reason, fluid: '[-16.5, 0.0]', detail: '' });
+  assert.deepEqual(decided.half, { kind: 'half', reason: HALF.reason, fluid: '[-15.0, 0.0]', detail: '' });
   // No-slots shape: yawed full-width block, no symmetry boundary. The car's extent is not readable, so never "full".
-  assert.deepEqual(decided['full-yaw'], { kind: 'undetermined', reason: unreadable, fluid: '[-16.5, 16.5]', detail: '' });
+  assert.deepEqual(decided['full-yaw'], { kind: 'undetermined', reason: unreadable, fluid: '[-15.0, 15.0]', detail: '' });
   // Proven negative outcomes keep their reason: fluid that does not reach past a wheel axis.
   assert.deepEqual(decided['full-narrow'], { kind: 'undetermined', reason: 'fluid does not extend beyond the car on both sides in y', fluid: '[-0.5, 0.5]', detail: '' });
   // A moved face is never on y=0; a transform under a symmetry boundary is reported as the conflict.
   assert.deepEqual([decided['half-rotated'].kind, decided['half-rotated'].reason, decided['half-rotated'].detail],
     ['undetermined', 'domain detection failed (DomainEvidenceConflict)', 'half-car evidence: DomainEvidenceConflict: Yaw Rotation Fluid Vol moves Fluid Vol']);
   assert.equal(decided['symmetry-unmapped'].reason, '1 symmetry boundary(ies) of unknown extent');
-  assert.deepEqual(decided['symmetry-far-wall'], { kind: 'undetermined', reason: unreadable, fluid: '[-16.5, 0.0]', detail: '' });
-  assert.equal(decided['full-offset-rotation'].fluid, '[-16.5, 12.5]');   // inscribed band about (0,-2): radius 14.5
+  assert.deepEqual(decided['symmetry-far-wall'], { kind: 'undetermined', reason: unreadable, fluid: '[-15.0, 0.0]', detail: '' });
+  assert.equal(decided['full-offset-rotation'].fluid, '[-15.0, 11.0]');   // inscribed band about (0,-2): radius 13
   for (const [mode, step] of [['translated', 'block transforms: IllegalStateException: block Fluid Vol has a TranslationControl'],
     ['no-cl', 'wheel axes of the Full_Car_Cl boundaries: IllegalStateException: Named object "Full_Car_Cl" does not exist in manager'],
     ['no-block', "fluid region geometry: IllegalStateException: no SimpleBlockPart in the fluid regions' geometry"],
@@ -322,11 +322,11 @@ public class DomainHarness {
     ['imported-target', 'half-car evidence: DomainEvidenceConflict: no fluid part is a subtraction whose target is a simple block'],
     ['block-also-cutter', 'half-car evidence: DomainEvidenceConflict: fluid block Fluid Vol is also an input of Cut With Fluid Vol'],
     // Final review: the wheel axes must be one side of a car against the plane, not a whole car beside a tunnel wall.
-    ['wind-tunnel', 'half-car evidence: DomainEvidenceConflict: wheel axes at y -8.87 to -7.63 are not one side of a car against y=0'],
+    ['wind-tunnel', 'half-car evidence: DomainEvidenceConflict: wheel axes at y -8.95 to -7.55 are not one side of a car against y=0'],
     // A cutter reused as a fluid region must be an enclosed volume touching the outer region.
     ['cutter-no-interface', 'half-car evidence: DomainEvidenceConflict: cutter region Passage has no interface with External Flow'],
     ['cutter-inlet', 'half-car evidence: DomainEvidenceConflict: boundary Passage Inlet of cutter region Passage is a VelocityInletBoundary'],
-    ['axes-both-sides', 'half-car evidence: DomainEvidenceConflict: wheel axes at y -0.62 to 0.62 are not all on the fluid side of y=0'],
+    ['axes-both-sides', 'half-car evidence: DomainEvidenceConflict: wheel axes at y -0.7 to 0.7 are not all on the fluid side of y=0'],
     ['half-plus-unmapped', 'half-car evidence: DomainEvidenceConflict: 1 symmetry boundary(ies) of unknown extent beside 1 on y=0'],
     ['car-transformed', 'half-car evidence: DomainEvidenceConflict: Yaw Rotation Fluid Vol moves Body 2']])
     assert.deepEqual({ kind: decided[mode].kind, reason: decided[mode].reason, detail: decided[mode].detail }, { kind: 'undetermined', reason: conflict, detail }, mode);
@@ -336,9 +336,9 @@ public class DomainHarness {
   assert.equal(decided['lineage-mismatch'].kind, 'undetermined');
   assert.equal(decided['lineage-mismatch'].reason, '1 symmetry boundary(ies) of unknown extent');
   // A second fluid block entirely on the fluid side (a porous radiator box) keeps the half car.
-  assert.deepEqual(decided['radiator-same-side'], { kind: 'half', reason: HALF.reason, fluid: '[-16.5, 0.0]', detail: '' });
+  assert.deepEqual(decided['radiator-same-side'], { kind: 'half', reason: HALF.reason, fluid: '[-15.0, 0.0]', detail: '' });
   // Imported radiator and fan volumes that are cutters of the block's subtraction are inside it by construction.
-  assert.deepEqual(decided['radiator-cutters'], { kind: 'half', reason: HALF.reason, fluid: '[-16.5, 0.0]', detail: '' });
+  assert.deepEqual(decided['radiator-cutters'], { kind: 'half', reason: HALF.reason, fluid: '[-15.0, 0.0]', detail: '' });
   // Every fluid part's role is reported, with the cutters reused as fluid regions counted as unbounded.
   assert.equal(parts['radiator-cutters'], 'External Flow/Subtract: outer; Radiator/Radiator Volume: cutter; Fan/Fan Volume: cutter; unbounded_cutter_fluid_parts=2');
   assert.equal(parts.half, 'External Flow/Subtract: outer; unbounded_cutter_fluid_parts=0');
@@ -346,7 +346,7 @@ public class DomainHarness {
   assert.equal(parts['independent-import'], 'External Flow/Subtract: outer; Imported Flow/Imported Volume: unaccounted; unbounded_cutter_fluid_parts=0');
   // Documented limit: an enclosed cutter region with an interface to the outer region cannot be bounded read-only, so the
   // reviewer's passage reaching y=+0.95 m still reads half, with the unbounded cutter counted in the evidence.
-  assert.deepEqual(decided['cutter-passage'], { kind: 'half', reason: HALF.reason, fluid: '[-16.5, 0.0]', detail: '' });
+  assert.deepEqual(decided['cutter-passage'], { kind: 'half', reason: HALF.reason, fluid: '[-15.0, 0.0]', detail: '' });
   assert.match(parts['cutter-passage'], /Passage\/Passage Volume: cutter; unbounded_cutter_fluid_parts=1$/);
   // Inspection rows -> parser -> plan.json -> monitor factor: 2 for the half car, undetermined for everything else.
   const records = modes.map(mode => {

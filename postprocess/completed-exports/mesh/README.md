@@ -37,7 +37,7 @@ validation. A full domain (the team, 2026-11-25; first source Fir job 6012719) c
   (x up to 0.13, y up to 0.24) and its watermark (x up to 0.245, y from 0.93),
   the field pipeline's full-domain reserved areas. Every horizontal band bounded
   by those areas is tried, and the band giving the tallest centred section wins.
-  For a UC27-sized car the section is x 0.237-0.763, y 0.10-0.91 of the frame,
+  For a car 1.6 m wide and 1.3 m tall the section is x 0.230-0.770, y 0.10-0.91 of the frame,
   slightly taller than the half car's 0.78, so mesh lines are drawn at least as
   large. Frame size, line width and colours are unchanged;
 - labels, `frame-metadata.csv` rows and `data_domain` say `actual simulated full

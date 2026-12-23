@@ -197,11 +197,11 @@ public class ClaHarness {
         case "no-direction" -> r.add(new NoDirectionReport("Full_Car_ClA",0.5));
         case "nan-direction" -> {ForceCoefficientReport f=new ForceCoefficientReport("Full_Car_ClA",0.5);f.direction=new Direction(0,Double.NaN,-1);r.add(f);}
         // Warning only, read from definitions: the report's parts against Full_Car_Cl's (same set in another order is the same).
-        case "parts-same" -> {r.set(0,new PartsReport("Full_Car_Cl",1.11,new Boundary("Fluid","Wing"),new Boundary("Fluid","Body")));
+        case "parts-same" -> {r.set(0,new PartsReport("Full_Car_Cl",1.5,new Boundary("Fluid","Wing"),new Boundary("Fluid","Body")));
           r.add(new PartsReport("Full_Car_ClA",0.5,new Boundary("Fluid","Body"),new Boundary("Fluid","Wing")));}
-        case "parts-differ" -> {r.set(0,new PartsReport("Full_Car_Cl",1.11,new Boundary("Fluid","Wing"),new Boundary("Fluid","Body")));
+        case "parts-differ" -> {r.set(0,new PartsReport("Full_Car_Cl",1.5,new Boundary("Fluid","Wing"),new Boundary("Fluid","Body")));
           r.add(new PartsReport("Full_Car_ClA",0.5,new Boundary("Fluid","Wing")));}
-        case "parts-other-region" -> {r.set(0,new PartsReport("Full_Car_Cl",1.11,new Boundary("Fluid","Wing")));
+        case "parts-other-region" -> {r.set(0,new PartsReport("Full_Car_Cl",1.5,new Boundary("Fluid","Wing")));
           r.add(new PartsReport("Full_Car_ClA",0.5,new Boundary("Radiator","Wing")));}
         case "parts-unreadable" -> {r.add(new PartsReport("Full_Car_ClA",0.5,new Boundary("Fluid","Wing")));}
         default -> throw new AssertionError(mode);
@@ -452,9 +452,9 @@ with tempfile.TemporaryDirectory() as root:
     assert c.status['cla_report']==dict(source='report',name='Full_Car_ClA',reference_area_m2=.73,expected_area_m2=None,check='unchecked')
     assert not any('Full Car CLA reference area' in w for w in c.status['warnings']) and set(cla)=={'Whole-car ClA (Full Car CLA report, reference area 0.73 m^2)'}
     # Fir reads a different area than the inspection: labelled and checked with Fir's value, with a note.
-    c,cla=run(root+'/d',HALF,found(.5),['FIR_CLA_REFERENCE_AREA_M2: 0.56','FIR_CLA_REPORT: iteration=100 value=2'])
-    assert set(cla)=={'Whole-car ClA (Full Car CLA report, reference area 0.56 m^2)'} and c.status['cla_report']['check']=='mismatch'
-    assert 'Full Car CLA reference area on Fir is 0.56 m², not the 0.5 m² read before submit; the label uses the value on Fir.' in c.status['warnings']
+    c,cla=run(root+'/d',HALF,found(.5),['FIR_CLA_REFERENCE_AREA_M2: 0.75','FIR_CLA_REPORT: iteration=100 value=2'])
+    assert set(cla)=={'Whole-car ClA (Full Car CLA report, reference area 0.75 m^2)'} and c.status['cla_report']['check']=='mismatch'
+    assert 'Full Car CLA reference area on Fir is 0.75 m², not the 0.5 m² read before submit; the label uses the value on Fir.' in c.status['warnings']
     # Missing report (and every other fallback): today's derived trend, labelled as a fallback.
     for reason,text in [('missing','no Full Car CLA report in this file'),('ambiguous','more than one Full Car CLA report in this file'),
                         ('wrong-type','the Full Car CLA report is not a force coefficient report'),('unreadable','the Full Car CLA reference area could not be read'),
@@ -494,9 +494,9 @@ with tempfile.TemporaryDirectory() as root:
     assert cla=={CLA_FULL_NAME:[[100,3*.6]]} and c.status['cla_report']==dict(source='fallback',reason='sample-failed'), cla
     assert 'Report sample unavailable: Full Car CLA report (non-finite).' in c.status['warnings'] and SAMPLE_FAILED in c.status['warnings']
     # No inspected record (discovery): Fir names the report; there is no pre-submit area, so no "read before submit" note.
-    c,cla=run(root+'/disc',HALF,dict(status='discover'),['FIR_CLA_REPORT_NAME: Full_Car_ClA','FIR_CLA_REFERENCE_AREA_M2: 0.56','FIR_CLA_REPORT: iteration=100 value=2'])
-    assert c.status['cla_report']==dict(source='report',name='Full_Car_ClA',reference_area_m2=.56,expected_area_m2=.5,check='mismatch'), c.status['cla_report']
-    assert set(cla)=={'Whole-car ClA (Full Car CLA report, reference area 0.56 m^2)'} and not any('read before submit' in w for w in c.status['warnings'])
+    c,cla=run(root+'/disc',HALF,dict(status='discover'),['FIR_CLA_REPORT_NAME: Full_Car_ClA','FIR_CLA_REFERENCE_AREA_M2: 0.75','FIR_CLA_REPORT: iteration=100 value=2'])
+    assert c.status['cla_report']==dict(source='report',name='Full_Car_ClA',reference_area_m2=.75,expected_area_m2=.5,check='mismatch'), c.status['cla_report']
+    assert set(cla)=={'Whole-car ClA (Full Car CLA report, reference area 0.75 m^2)'} and not any('read before submit' in w for w in c.status['warnings'])
     for reason in ('missing','ambiguous','wrong-type','wrong-direction','direction-unreadable'):
         c,cla=run(root+'/dm'+reason,HALF,dict(status='discover'),['FIR_CLA_REPORT_UNAVAILABLE: '+reason])
         assert cla=={CLA_NAME:[[100,2*3*.6]]} and c.status['cla_report']==dict(source='fallback',reason=reason), (reason,cla)
@@ -527,7 +527,7 @@ test('worked example: where the old factor was right, the report value equals th
   // A force coefficient report gives Cl = F / (q x A_ref) over its parts and direction. With the team's convention:
   //   half car, A_ref = 0.5: Cl_report = F_half / (0.5 q) = 2 F_half / q = F_whole / q; old: 2 x Cl x A = 2 F_half / q.
   //   full domain, A_ref = 1: Cl_report = F_whole / q; old: 1 x Cl x A = F_whole / q.
-  // Invented inputs: half car Full_Car_Cl 2.1, area 0.55; full domain Full_Car_Cl 1.9, area 1.1; the report value is what STAR would print for that force.
+  // Invented inputs: half car Full_Car_Cl 2.1, area 0.75; full domain Full_Car_Cl 1.9, area 1.5; the report value is what STAR would print for that force.
   const out = python(`import sys,tempfile
 sys.path.insert(0,sys.argv[1])
 from monitoring import Collector, CLA_NAME, CLA_FULL_NAME
@@ -547,16 +547,16 @@ def value(root,domain,record,report_area,cl,area):
 HALF=dict(kind='half',reason='1 symmetry boundary(ies) on y=0')
 FULL=dict(kind='full',reason='all full-domain conditions hold')
 with tempfile.TemporaryDirectory() as root:
-    old_half=value(root+'/a',HALF,None,None,2.1,0.55)
-    new_half=value(root+'/b',HALF,dict(status='found',name='Full Car CLA',reference_area_m2=.5),.5,2.1,0.55)
-    old_full=value(root+'/c',FULL,None,None,1.9,1.1)
-    new_full=value(root+'/d',FULL,dict(status='found',name='Full Car CLA',reference_area_m2=1),1.0,1.9,1.1)
+    old_half=value(root+'/a',HALF,None,None,2.1,0.75)
+    new_half=value(root+'/b',HALF,dict(status='found',name='Full Car CLA',reference_area_m2=.5),.5,2.1,0.75)
+    old_full=value(root+'/c',FULL,None,None,1.9,1.5)
+    new_full=value(root+'/d',FULL,dict(status='found',name='Full Car CLA',reference_area_m2=1),1.0,1.9,1.5)
     assert old_half[0]==CLA_NAME and old_full[0]==CLA_FULL_NAME
     assert new_half[0]=='Whole-car ClA (Full Car CLA report, reference area 0.5 m^2)'
     assert abs(old_half[1]-new_half[1])<=1e-12*old_half[1] and abs(old_full[1]-new_full[1])<=1e-12*old_full[1]
     print(old_half[1],new_half[1],old_full[1],new_full[1])
 `);
   const [oldHalf, newHalf, oldFull, newFull] = out.split(' ').map(Number);
-  assert.ok(Math.abs(oldHalf - 2.31) < 1e-9, out);
+  assert.ok(Math.abs(oldHalf - 3.15) < 1e-9, out);
   assert.ok(Math.abs(newHalf - oldHalf) < 1e-12 && Math.abs(newFull - oldFull) < 1e-12, out);
 });

@@ -7,6 +7,7 @@ import math
 import os
 from pathlib import Path
 import re
+import stat
 import time
 
 RESIDUALS = {'Continuity', 'X-momentum', 'Y-momentum', 'Z-momentum',
@@ -461,8 +462,11 @@ class Collector:
                     self.status['checkpoint'] = None
             else:
                 path = self.results / name
-                if path.is_file() and not path.is_symlink() and path.stat().st_size:
-                    info = path.stat()
+                try:
+                    info = path.stat(follow_symlinks=False)
+                except FileNotFoundError:   # replaced or removed since STAR reported it
+                    info = None
+                if info is not None and stat.S_ISREG(info.st_mode) and info.st_size:
                     self.status['checkpoint'] = dict(name=name, size_bytes=info.st_size,
                                                       modified_at=utc(info.st_mtime), complete=True)
             return

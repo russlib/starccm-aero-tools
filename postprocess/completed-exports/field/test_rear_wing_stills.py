@@ -16,7 +16,7 @@ from test_requested_renders import (UC27_BOTTOM_TITLES, UC27_CAR, bottom_camera,
 JAVA = (builder.TEMPLATES / 'ExportResultSweep4K.java').read_text()
 BOTTOM = JAVA[JAVA.index('  private void exportBottom('):JAVA.index('  private void exportStills(')]
 # An invented rear wing (it sets the car's lowest x and highest z, so those two are the car's own values).
-UC27_WING = ([UC27_CAR[0][0], -0.45, 0.49], [-1.21, 0.0, UC27_CAR[1][2]])
+UC27_WING = ([UC27_CAR[0][0], -0.5, 0.6], [-1.3, 0.0, UC27_CAR[1][2]])
 
 
 def car(lo, hi):
@@ -166,9 +166,9 @@ class RearWingStillsTests(unittest.TestCase):
                 '    Map<String,Object> wing=bottomShownRearWing(shownCar,%s,%s);\n' % (car(lower, upper), car(wing_lo, wing_hi)) +
                 '    System.out.println(json(wing));\n'
                 '    System.out.println(json(bottomCamera((double[])wing.get("shown_lower_xyz_m"),(double[])wing.get("shown_upper_xyz_m"),10,REAR_WING_FRAME)));\n'
-                '    Map<String,Object> whole=bottomShownCar(new double[]{-1.9,-0.7,0},new double[]{0.9,0.7,1.2});\n'
-                '    System.out.println(json(bottomShownRearWing(whole,new double[]{-1.9,-0.7,0},new double[]{0.9,0.7,1.2},new double[]{-1.9,-0.3,0.5},new double[]{-1.2,0.4,1.1})));\n')
-        for lo, hi in (([-1.9, -0.45, 0.48], [-1.2, 0.0, 0.49]), ([-1.9, -0.45, 0.48], [-1.2, 0.0, 1.5]), ([-1.9, -0.45, 0.48], [4.0, 0.0, 1.1])):
+                '    Map<String,Object> whole=bottomShownCar(new double[]{-2.0,-0.8,0},new double[]{1.0,0.8,1.3});\n'
+                '    System.out.println(json(bottomShownRearWing(whole,new double[]{-2.0,-0.8,0},new double[]{1.0,0.8,1.3},new double[]{-2.0,-0.3,0.5},new double[]{-1.2,0.4,1.1})));\n')
+        for lo, hi in (([-2.0, -0.5, 0.6], [-1.3, 0.0, 0.61]), ([-2.0, -0.5, 0.6], [-1.3, 0.0, 1.6]), ([-2.0, -0.5, 0.6], [4.0, 0.0, 1.1])):
             main += ('    try{bottomShownRearWing(shownCar,%s,%s);System.out.println("accepted");}catch(IllegalStateException e){System.out.println(e.getMessage());}\n'
                      % (car(lower, upper), car(lo, hi)))
         main += '    for(String id:new String[]{"bottom-stills-pressure","bottom-stills-wall-shear-stress","bottom-stills-rear-wing-pressure","bottom-stills-rear-wing-wall-shear-stress","rear-stills-rear-wing-pressure","rear-stills-rear-wing-wall-shear-stress"})System.out.println(bottomRearWing(id)+" "+bottomWallShear(id)+" "+bottomBehind(id)+" "+String.join(",",stillView(id))+" "+Arrays.toString(stillDirection(id))+" "+Arrays.toString(stillUp(id)));\n'
@@ -196,7 +196,7 @@ class RearWingStillsTests(unittest.TestCase):
         self.assertAlmostEqual(camera['camera_focal'][1], (sum(builder.REAR_WING_FRAMING['frame_y']) / 2 - 0.5) * 2 * camera['parallel_scale'], places=9)
         whole = json.loads(lines[2])
         self.assertFalse(whole['mirrored'])
-        self.assertEqual((whole['shown_lower_xyz_m'], whole['shown_upper_xyz_m']), ([-1.9, -0.3, 0.5], [-1.2, 0.4, 1.1]))
+        self.assertEqual((whole['shown_lower_xyz_m'], whole['shown_upper_xyz_m']), ([-2.0, -0.3, 0.5], [-1.2, 0.4, 1.1]))
         self.assertTrue(lines[3].startswith('No identifiable rear wing'))  # 1 cm tall: not a wing
         self.assertTrue(lines[4].startswith('No identifiable rear wing'))  # above the car
         self.assertTrue(lines[5].startswith('No identifiable rear wing'))  # longer than the car
@@ -204,7 +204,7 @@ class RearWingStillsTests(unittest.TestCase):
         self.assertEqual(lines[6:12], ['false false false ' + below_view, 'false true false ' + below_view, 'true false false ' + below_view,
                                        'true true false ' + below_view, 'true false true ' + behind_view, 'true true true ' + behind_view])
         self.assertEqual(lines[12], 'Unsupported bottom stills target streamline-stills')
-        # From behind, level: screen right is -Y, up +Z; the mirrored span (0.90 m) against the wing's height (0.69 m).
+        # From behind, level: screen right is -Y, up +Z; the mirrored span (1.0 m) against the wing's height (0.7 m).
         rear = json.loads(lines[13])
         self.assertEqual((rear['view'], rear['screen_right_xyz'], rear['screen_up_xyz']), ('minus-x', [-0.0, -1.0, 0.0], [0.0, 0.0, 1.0]))
         expected = bottom_camera([wing_lo[0], -reach, wing_lo[2]], [wing_hi[0], reach, wing_hi[2]], builder.REAR_WING_BEHIND_FRAMING)

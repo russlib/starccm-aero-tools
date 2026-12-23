@@ -79,11 +79,11 @@ test('the machinefile must list each allocated node once with all its cores, and
   await writeFile(path.join(directory, 'run.sh'), `set -euo pipefail\nexport PATH="$PWD:$PATH"\nwork_dir="$PWD"\n${checks}${ranks}echo "SRUN=$SRUN_CPUS_PER_TASK"\n`);
   const run = machines => spawnSync(bash, ['run.sh'], { cwd: directory, encoding: 'utf8', windowsHide: true, timeout: 30000,
     env: { ...process.env, FAKE_MACHINES: machines, SLURM_JOB_NUM_NODES: '2', SLURM_CPUS_PER_TASK: '192' } });
-  const good = run('fc20210:192\\nfc20225:192\\n');
+  const good = run('node101:192\\nnode102:192\\n');
   if (good.error?.code === 'ENOENT') { t.skip('Bash unavailable'); return; }
   assert.equal(good.status, 0, good.stderr);
-  assert.equal(good.stdout, 'STAR_NODES=2 ranks=384 machinefile=fc20210:192 fc20225:192 \nSRUN=192\n');
-  for (const bad of ['fc20210:192\\n', 'fc20210:192\\nfc20210:192\\n', 'fc20210:192\\nfc20225:96\\n', 'fc20210:192\\nfc20225:192\\nfc20226:192\\n']) {
+  assert.equal(good.stdout, 'STAR_NODES=2 ranks=384 machinefile=node101:192 node102:192 \nSRUN=192\n');
+  for (const bad of ['node101:192\\n', 'node101:192\\nnode101:192\\n', 'node101:192\\nnode102:96\\n', 'node101:192\\nnode102:192\\nnode103:192\\n']) {
     assert.notEqual(run(bad).status, 0, bad);
   }
 });

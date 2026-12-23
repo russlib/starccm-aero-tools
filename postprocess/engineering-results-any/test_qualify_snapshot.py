@@ -359,7 +359,7 @@ class QualificationTests(unittest.TestCase):
         """Synthetic cooling reports."""
         candidate,raw,complete=synthetic_fixture()
         rows=[dict(name='Radiator Upstream Mass Flow',kind='mass-flow',value=.42,unit='kg/s',si_value=.42,si_unit='kg/s',
-                   parts_bounds_m=[[-.65,-.48,.06],[-.65,-.33,.3]]),
+                   parts_bounds_m=[[-.9,-.6,.1],[-.9,-.3,.5]]),
               dict(name='Radiator Pressure Drop',kind='pressure-drop',value=180.0,unit='Pa',si_value=180.0,si_unit='Pa',parts_bounds_m=None)]
         rows+=[dict(rows[0],name='Extra Mass Flow %d'%i) for i in range(len(statuses)-2)]
         raw['cooling_reports']=[dict(report=dict(name=row['name'],**{'class':'synthetic'}),status=status,**(dict(row=copy.deepcopy(row)) if status=='available' else dict(reason='evaluation-failed')))

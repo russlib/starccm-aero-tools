@@ -61,7 +61,7 @@ RENDER_ALLOCATIONS = {
     # Billed cap: max(32, 160 / 3.9) * 8 / 60 = 5.47 core-h, against 13.68 for 20 min.
     "wing-still": {"cpus": 32, "memory_gib": 160, "minutes": 8, "runner_deadline": 8 * 60 - 60, "guard_gib": 144},
     # Cp sweep (an optional extra, after the rear wing stills). Pipeline job 6619047 on run 6430019 (94 M cells, half car,
-    # 70 stations, 28 GB source): 7.2 min from start to finish on 64 CPUs, 7.64 billed core-h; peak 76 GB with file cache.
+    # 28 GB source): 7.2 min from start to finish on 64 CPUs, 7.64 billed core-h; peak 76 GB with file cache.
     # 15 min is about twice that. A larger source (above CP_SWEEP_LARGE_CELLS, as a 200 M cell full domain, which also
     # sweeps both sides: about twice the stations, each slower) gets 30 min, cp_sweep_allocation. Billed caps: 16 and 32.
     "cp-sweep": {"cpus": 64, "memory_gib": 240, "minutes": 15, "runner_deadline": 15 * 60 - 60, "guard_gib": 216},

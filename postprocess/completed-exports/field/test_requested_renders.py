@@ -19,7 +19,7 @@ import sys
 ASPECT = 3840 / 2160
 STILLS_VIEWS = [('plus-x', [1, 0, 0], [0, 0, 1]), ('minus-y', [0, -1, 0], [0, 0, 1]),
                 ('plus-z', [0, 0, 1], [0, 1, 0]), ('isometric', [1, -1, 1], [0, 0, 1])]
-UC27_CAR = ([-1.95, -0.7, 0.0], [0.92, 1e-11, 1.18])  # invented size
+UC27_CAR = ([-2.0, -0.8, 0.0], [1.0, 1e-11, 1.3])  # invented size
 
 
 def pad(lower, upper, framing=builder.STILLS_FRAMING):
@@ -1054,10 +1054,10 @@ class RequestedRenderTests(unittest.TestCase):
         self.assertAlmostEqual(car_lower[0] - lower[0], upper[0] - car_upper[0])
         cameras = {view: stills_camera(car_lower, car_upper, lower, upper, direction, up) for view, direction, up in STILLS_VIEWS}
         # (binding, car fill w/h, padded box fill w/h, box centre x/y, parallel scale, car x span)
-        expected = {'plus-x': ('car_height', 0.2169, 0.65, 0.3099, 0.8153, 0.5, 0.5, 0.9077, 0.3916, 0.6084),
-                    'minus-y': ('car_width', 0.58, 0.4239, 0.6406, 0.5317, 0.4997, 0.5, 1.3917, 0.2097, 0.7897),
-                    'plus-z': ('car_width', 0.58, 0.2515, 0.6406, 0.3593, 0.4997, 0.5, 1.3917, 0.2097, 0.7897),
-                    'isometric': ('car_height', 0.3813, 0.65, 0.4453, 0.7815, 0.5973, 0.4508, 1.8622, 0.4067, 0.788)}
+        expected = {'plus-x': ('car_height', 0.225, 0.65, 0.3094, 0.8, 0.5, 0.5, 1.0, 0.3875, 0.6125),
+                    'minus-y': ('car_width', 0.58, 0.4468, 0.638, 0.5499, 0.501, 0.5, 1.4547, 0.211, 0.791),
+                    'plus-z': ('car_width', 0.58, 0.275, 0.638, 0.3781, 0.501, 0.5, 1.4547, 0.211, 0.791),
+                    'isometric': ('car_height', 0.376, 0.65, 0.4354, 0.7719, 0.6023, 0.4459, 2.0098, 0.4143, 0.7903)}
         for view, (binding, *numbers) in expected.items():
             camera = cameras[view]
             self.assertEqual(camera['fit_binding'], binding, view)
@@ -1110,7 +1110,7 @@ class RequestedRenderTests(unittest.TestCase):
     def test_java_stills_camera_matches_python_reference(self):
         package, _ = self.package('streamline-stills')
         java = (package / 'ExportResultSweep4K.java').read_text()
-        car_lower, car_upper = [-1.95, -0.72, 0.0], [0.92, 0.0, 1.18]
+        car_lower, car_upper = [-2.0, -0.8, 0.0], [1.0, 0.0, 1.3]
         # The macro's padding (car fit binds) and a generous one (padded box binds).
         boxes = [pad(car_lower, car_upper), ([a - 1.0 for a in car_lower], [b + 1.0 for b in car_upper])]
         cases = [(view, direction, up, lower, upper) for lower, upper in boxes for view, direction, up in STILLS_VIEWS]
@@ -2013,8 +2013,8 @@ class VectorDisplayer extends Displayer { final VectorDisplayQuantity q; final V
         lower, upper = UC27_CAR
         def car(lo, hi):
             return 'new double[]{%r,%r,%r},new double[]{%r,%r,%r}' % (*lo, *hi)
-        cases = [(lower, upper), ([-1.9, 0.0, 0.0], [0.9, 0.7, 1.2]), ([-1.9, -0.004, 0.0], [0.9, 0.7, 1.2]),
-                 ([-1.9, -0.7, 0.0], [0.9, 0.7, 1.2]), ([-1.9, 0.1, 0.0], [0.9, 0.8, 1.2]), ([-1.9, -0.8, 0.0], [0.9, -0.1, 1.2])]
+        cases = [(lower, upper), ([-2.0, 0.0, 0.0], [1.0, 0.8, 1.3]), ([-2.0, -0.004, 0.0], [1.0, 0.8, 1.3]),
+                 ([-2.0, -0.8, 0.0], [1.0, 0.8, 1.3]), ([-2.0, 0.1, 0.0], [1.0, 0.85, 1.3]), ([-2.0, -0.85, 0.0], [1.0, -0.1, 1.3])]
         main = ''.join('    try{System.out.println(json(bottomShownCar(%s)));}catch(IllegalStateException e){System.out.println(e.getMessage());}\n'
                        % car(lo, hi) for lo, hi in cases)
         main += ('    Map<String,Object> shown=bottomShownCar(%s);\n' % car(lower, upper) +
@@ -2030,11 +2030,11 @@ class VectorDisplayer extends Displayer { final VectorDisplayQuantity q; final V
         self.assertEqual(uc27['tolerance_m'], builder.BOTTOM_MIRROR['tolerance_m'])
         plus = json.loads(lines[1])
         self.assertTrue(plus['mirrored'])
-        self.assertEqual((plus['shown_lower_xyz_m'][1], plus['shown_upper_xyz_m'][1]), (-0.7, 0.7))
+        self.assertEqual((plus['shown_lower_xyz_m'][1], plus['shown_upper_xyz_m'][1]), (-0.8, 0.8))
         self.assertTrue(json.loads(lines[2])['mirrored'])  # 4 mm past y=0 is within the 5 mm tolerance
         whole = json.loads(lines[3])
         self.assertFalse(whole['mirrored'])
-        self.assertEqual((whole['shown_lower_xyz_m'], whole['shown_upper_xyz_m']), ([-1.9, -0.7, 0.0], [0.9, 0.7, 1.2]))
+        self.assertEqual((whole['shown_lower_xyz_m'], whole['shown_upper_xyz_m']), ([-2.0, -0.8, 0.0], [1.0, 0.8, 1.3]))
         self.assertTrue(lines[4].startswith('Bottom still car neither touches nor spans the y=0 symmetry plane'))
         self.assertTrue(lines[5].startswith('Bottom still car neither touches nor spans the y=0 symmetry plane'))
         # Both halves fill the frame: the mirrored width (now the height on screen) binds, centred in y 0.25-0.98, and

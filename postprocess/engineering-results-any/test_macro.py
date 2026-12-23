@@ -57,7 +57,7 @@ public class CoolingProbe {
   static boolean near(Object actual,double expected){return Math.abs((Double)actual-expected)<=1e-12*Math.max(1,Math.abs(expected));}
   static Map<String,Object> flow(String name,double value,Map<String,Object> evidence){return CoolingReports.row(name,"star.flow.MassFlowReport",1,-1,value,"kg/s",1,0,null,evidence);}
   public static void main(String[] args){
-    double[][] bounds={{-.65,-.52,.06},{-.65,-.34,.35}};
+    double[][] bounds={{-.9,-.6,.1},{-.9,-.3,.5}};
     Map<String,Object> evidence=new LinkedHashMap<>();
     Map<String,Object> flow=CoolingReports.row("Radiator Upstream Mass Flow","star.flow.MassFlowReport",1,-1,420,"g/s",.001,0,bounds,evidence);
     check(flow.get("kind").equals("mass-flow")&&flow.get("si_unit").equals("kg/s")&&flow.get("unit").equals("g/s"),"mass flow kind/units");
@@ -116,18 +116,18 @@ public class DomainProbe {
   static void check(boolean ok,String message){if(!ok)throw new AssertionError(message);}
   public static void main(String[] args){
     // UC27-like car: half car cut on y=0 with its symmetry boundary, and the whole car in a rotated tunnel.
-    check("1 symmetry boundary(ies) on y=0".equals(DomainKind.halfReason(1,0,-.718,0,-16.5,0)),"half car");
-    check(DomainKind.halfReason(0,0,-.718,.718,-16.5,16.5)==null,"full domain (job 6012719 layout: no symmetry boundary)");
-    check("2 symmetry boundary(ies) of unknown extent".equals(DomainKind.halfReason(0,2,-.718,.718,-16.5,16.5)),"unknown extent");
-    check("car does not reach 0.1 m to each side of y=0".equals(DomainKind.halfReason(0,0,-.718,.004,-16.5,16.5)),"car a few mm past y=0");
-    check("fluid does not extend beyond the car on both sides in y".equals(DomainKind.halfReason(0,0,-.718,.718,-16.5,.72)),"fluid ends at the car");
-    check("car or fluid y bounds unreadable".equals(DomainKind.halfReason(0,0,Double.NaN,.718,-16.5,16.5)),"unreadable");
-    check(DomainKind.symmetryOnY0(-.004,.004)&&!DomainKind.symmetryOnY0(-16.5,16.5)&&!DomainKind.symmetryOnY0(16.5,16.5),"y=0 plane test; a slip side wall does not count");
+    check("1 symmetry boundary(ies) on y=0".equals(DomainKind.halfReason(1,0,-.8,0,-15,0)),"half car");
+    check(DomainKind.halfReason(0,0,-.8,.8,-15,15)==null,"full domain (no symmetry boundary)");
+    check("2 symmetry boundary(ies) of unknown extent".equals(DomainKind.halfReason(0,2,-.8,.8,-15,15)),"unknown extent");
+    check("car does not reach 0.1 m to each side of y=0".equals(DomainKind.halfReason(0,0,-.8,.004,-15,15)),"car a few mm past y=0");
+    check("fluid does not extend beyond the car on both sides in y".equals(DomainKind.halfReason(0,0,-.8,.8,-15,.803)),"fluid ends at the car");
+    check("car or fluid y bounds unreadable".equals(DomainKind.halfReason(0,0,Double.NaN,.8,-15,15)),"unreadable");
+    check(DomainKind.symmetryOnY0(-.004,.004)&&!DomainKind.symmetryOnY0(-15,15)&&!DomainKind.symmetryOnY0(15,15),"y=0 plane test; a slip side wall does not count");
     List<Object> walls=new ArrayList<>();
-    Map<String,Object> full=DomainKind.record(0,0,-.718,.718,-16.5,16.5,walls);
+    Map<String,Object> full=DomainKind.record(0,0,-.8,.8,-15,15,walls);
     check(full.get("kind").equals("full")&&full.get("reason").equals(DomainKind.FULL_REASON)&&full.get("rule").equals(DomainKind.RULE),"full record");
-    check(Arrays.equals((double[])full.get("car_y_m"),new double[]{-.718,.718})&&full.get("symmetry_boundaries")==walls,"full evidence");
-    Map<String,Object> half=DomainKind.record(1,0,Double.NaN,0,-16.5,0,walls);
+    check(Arrays.equals((double[])full.get("car_y_m"),new double[]{-.8,.8})&&full.get("symmetry_boundaries")==walls,"full evidence");
+    Map<String,Object> half=DomainKind.record(1,0,Double.NaN,0,-15,0,walls);
     check(half.get("kind").equals("half")&&half.get("car_y_m")==null&&half.get("fluid_y_m")!=null,"unreadable bounds are null, never NaN");
     Map<String,Object> failed=DomainKind.failed("IllegalStateException");
     check(failed.get("kind").equals("half")&&failed.get("reason").equals("domain detection failed (IllegalStateException)")&&!failed.containsKey("car_y_m"),"failed read is a half car");
@@ -145,7 +145,7 @@ public class DomainProbe {
             result=subprocess.run(['java','-cp',str(root),'DomainProbe'],capture_output=True,text=True)
             self.assertEqual(result.returncode,0,result.stderr)
             lines=result.stdout.splitlines()
-            self.assertEqual(lines[0],'AERO_DOMAIN_KIND=full car_y=[-0.718, 0.718] fluid_y=[-16.5, 16.5] symmetry_on_y0=0 symmetry_unknown=0 reason=all full-domain conditions hold')
+            self.assertEqual(lines[0],'AERO_DOMAIN_KIND=full car_y=[-0.8, 0.8] fluid_y=[-15.0, 15.0] symmetry_on_y0=0 symmetry_unknown=0 reason=all full-domain conditions hold')
             self.assertEqual(lines[1],'AERO_DOMAIN_KIND=half car_y=unknown fluid_y=unknown symmetry_on_y0=unknown symmetry_unknown=unknown reason=domain detection failed (IllegalStateException)')
 
     def test_domain_rule_is_the_slice_video_rule(self):

@@ -317,7 +317,7 @@ class ContractTests(unittest.TestCase):
                 # Reviewer fixture: a symmetry boundary lying on y=0 recorded as off it; the flag is derived from its extents.
                 refused("detection rule",lambda c:evidence(c)["symmetry_boundaries"].append(dict(boundary="Sym Plane",y_m=[0.,0.],on_y0=False)))
                 refused("detection rule",lambda c:evidence(c)["symmetry_boundaries"].append(dict(boundary="Sym Plane",y_m=[-.004,.003],on_y0=False)))
-                refused("detection rule",lambda c:evidence(c).update(car_y_m=[-.718,.006]))
+                refused("detection rule",lambda c:evidence(c).update(car_y_m=[-.8,.006]))
                 refused("detection rule",lambda c:evidence(c).update(fluid_y_m=[-10.,.006]))
                 refused("detection rule",lambda c:evidence(c).update(fluid_y_m=[-10.,1.853]))
                 if sweep[-1]!="y":

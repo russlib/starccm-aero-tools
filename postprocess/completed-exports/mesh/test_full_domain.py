@@ -24,7 +24,7 @@ FIELD_JAVA = (FIELD_ROOT / "templates" / "ExportResultSweep4K.java").read_text(e
 JDK = shutil.which("javac") and shutil.which("java")
 ASPECT = 3840 / 2160
 # UC27-like car bounds (m): the whole car of a full-domain sim; its sweep crop pads y by 0.15 and z by -0.10/+0.20.
-FULL_CAR_Y, FULL_CAR_Z = (-0.718, 0.718), (0.0, 1.2)
+FULL_CAR_Y, FULL_CAR_Z = (-0.8, 0.8), (0.0, 1.3)
 
 
 def between(text, start, end):
@@ -85,7 +85,7 @@ HELPERS
   }
   static Region region(String name,Object type,double[] y,Object... rows){Region r=new Region(name,type,y);for(int i=0;i<rows.length;i+=3)r.rows.add(new Boundary((String)rows[i],(Boolean)rows[i+1],(double[])rows[i+2]));return r;}
   public static void main(String[] args){
-    double[] halfCar={-.718,0},fullCar={-.718,.718};
+    double[] halfCar={-.8,0},fullCar={-.8,.8};
     Region half=region("Region 1",new FluidRegion(),new double[]{-10,0},"Sym Plane",true,new double[]{0,0},"Ground",false,null);
     // Job 6012719's layout: External Flow keeps the car and the old y=0 boundary as an ordinary slip wall, beside the porous
     // Radiator and Fan regions; the tunnel is rotated, so its side walls (symmetry type here) sit well off y=0.
@@ -95,11 +95,11 @@ HELPERS
     run("half",List.of(half),halfCar);
     run("full",List.of(flow,radiator,fan),fullCar);
     run("full-with-solid",List.of(flow,radiator,fan,solid),fullCar);
-    run("half-car-6mm",List.of(region("Region 1",new FluidRegion(),new double[]{-10,.006})),new double[]{-.718,.006});
+    run("half-car-6mm",List.of(region("Region 1",new FluidRegion(),new double[]{-10,.006})),new double[]{-.8,.006});
     run("contradictory",List.of(region("Air",new FluidRegion(),new double[]{-10,10},"Sym Plane",true,new double[]{0,0})),fullCar);
     run("unknown-extent",List.of(region("Air",new FluidRegion(),new double[]{-10,10},"Side",true,null)),fullCar);
-    run("no-fluid-beyond",List.of(region("Air",new FluidRegion(),new double[]{-.72,10})),fullCar);
-    run("car-5cm",List.of(region("Air",new FluidRegion(),new double[]{-10,10})),new double[]{-.05,.718});
+    run("no-fluid-beyond",List.of(region("Air",new FluidRegion(),new double[]{-.803,10})),fullCar);
+    run("car-5cm",List.of(region("Air",new FluidRegion(),new double[]{-10,10})),new double[]{-.05,.8});
     for(String what:new String[]{"symmetry","type","fluid"}){failing.clear();failing.add(what);run("full-fails-"+what,List.of(flow,radiator,fan),fullCar);}
     failing.clear();
     try{fluidRegions(List.of(solid));System.out.println("no-fluid accepted");}catch(IllegalStateException e){System.out.println("no-fluid "+e.getMessage());}
@@ -200,10 +200,10 @@ class MeshFullDomainMacroTests(unittest.TestCase):
                         low, high = (h, high) if legal else (low, h)
                     best = max(best, low)
                 self.assertLessEqual(best, section[3] - section[2] + 1e-6)
-        # UC27 full domain: the section runs y 0.10-0.91 (below the watermark, above the caption), x centred 0.236-0.764,
+        # UC27 full domain: the section runs y 0.10-0.91 (below the watermark, above the caption), x centred 0.230-0.770,
         # taller than the half car's historical 0.78 of the frame height, so mesh lines are drawn at least as large.
         uc27 = results[0][0]["section_x0_x1_y0_y1"]
-        self.assertEqual([round(v, 4) for v in uc27], [0.2363, 0.7637, 0.1, 0.91])
+        self.assertEqual([round(v, 4) for v in uc27], [0.2295, 0.7705, 0.1, 0.91])
         self.assertGreater(uc27[3] - uc27[2], 0.78)
         self.assertTrue(problems[0].startswith("Mesh section is not centred"), problems[0])
         self.assertTrue(problems[1].startswith("Mesh section overlaps a reserved area"), problems[1])
@@ -369,8 +369,8 @@ class MeshFullDomainValidatorTests(unittest.TestCase):
                                                       s["full_domain_layout"].__setitem__("section_x0_x1_y0_y1", self.frame(s)))), {}, "off centre"),
             "covers-caption": (broken(lambda s: (s["camera_focal_m"].__setitem__(2, s["camera_focal_m"][2] + 0.2),
                                                  s["full_domain_layout"].__setitem__("section_x0_x1_y0_y1", self.frame(s)))), {}, "covers the caption"),
-            "crop-not-car": (broken(lambda s: s["simulated_domain"].__setitem__("car_y_m", [-0.8, 0.718])), {}, "car bounds differ from the recorded crop"),
-            "half-car-evidence": (broken(lambda s: s["simulated_domain"].__setitem__("car_y_m", [-0.718, 0.05])), {}, "differs from the detection rule"),
+            "crop-not-car": (broken(lambda s: s["simulated_domain"].__setitem__("car_y_m", [-0.9, 0.8])), {}, "car bounds differ from the recorded crop"),
+            "half-car-evidence": (broken(lambda s: s["simulated_domain"].__setitem__("car_y_m", [-0.8, 0.05])), {}, "differs from the detection rule"),
             "y0-symmetry": (broken(lambda s: s["simulated_domain"].__setitem__("y0_symmetry_boundaries", 1)), {}, "differs from the detection rule"),
             "symmetry-on-y0": (broken(lambda s: s["simulated_domain"]["symmetry_boundaries"].append(dict(region="External Flow", boundary="Sym Plane", y_m=[0, 0], on_y0=False))), {}, "differs from the detection rule"),
             "no-layout": (broken(lambda s: s.pop("full_domain_layout")), {}, "lacks its domain evidence or layout"),

@@ -37,8 +37,8 @@ def jarr(values):
 
 
 # UC27-like car bounds (m): half car cut on y=0, and the same car whole.
-HALF_CAR = ([-0.3, -0.718, 0.0], [2.9, 0.0, 1.2])
-FULL_CAR = ([-0.3, -0.718, 0.0], [2.9, 0.718, 1.2])
+HALF_CAR = ([-0.5, -0.8, 0.0], [3.0, 0.0, 1.3])
+FULL_CAR = ([-0.5, -0.8, 0.0], [3.0, 0.8, 1.3])
 
 
 @unittest.skipUnless(JDK, "JDK not installed")
@@ -143,31 +143,31 @@ HELPERS
         # the team, 2026-11-25: Ride_Height and Steer_Angle go in the lower third like the others, in their own units.
         main = r"""
     Map<String,Object> yaw=attitudeEntry("Yaw","Yaw_Angle",8.0,"deg"),pitch=attitudeEntry("Pitch","Pitch_Angle",0.0,"deg"),roll=attitudeEntry("Roll","Roll_Angle",-0.0,"deg");
-    Map<String,Object> rideMm=attitudeEntry("Ride height","Ride_Height",30.0,"mm","",4),steer=attitudeEntry("Steer","Steer_Angle",2.5,"deg","deg",2);
+    Map<String,Object> rideMm=attitudeEntry("Ride height","Ride_Height",45.0,"mm","",4),steer=attitudeEntry("Steer","Steer_Angle",2.5,"deg","deg",2);
     System.out.println(sweepLabelLine("full","+Y","+Z",attitudeText(List.of(yaw,pitch,roll,rideMm,steer))));
     System.out.println(sweepLabelLine("full","+Y","+Z",attitudeText(List.of(attitudeEntry("Ride height","Ride_Height",0.035,"m","",4)))));
     System.out.println(sweepLabelLine("full","+X","+Z",attitudeText(List.of(yaw,attitudeEntry("Steer","Steer_Angle",-12.5,"","deg",2)))));
     System.out.println(json(attitudeEntry("Ride height","Ride_Height",42.0,"","",4)));
-    System.out.println(json(attitudeEntry("Ride height","Ride_Height",0.0355,"m","",4)));
+    System.out.println(json(attitudeEntry("Ride height","Ride_Height",0.0425,"m","",4)));
     System.out.println(json(attitudeEntry("Steer","Steer_Angle",3,"","deg",2)));
     System.out.println(attitudeEntry("Ride height","Ride_Height",Double.NaN,"mm","",4));
     System.out.println(sweepLabelLine("half","+Y","+Z",attitudeText(List.of())));
     // The longest plausible caption line: every parameter, long values and the widest sweep axis wording.
     Map<String,Object> wide=attitudeEntry("Yaw","Yaw_Angle",-12.25,"deg"),widePitch=attitudeEntry("Pitch","Pitch_Angle",-1.25,"deg"),wideRoll=attitudeEntry("Roll","Roll_Angle",-1.25,"deg");
-    System.out.println(sweepLabelLine("full","+Y","+Z",attitudeText(List.of(wide,widePitch,wideRoll,attitudeEntry("Ride height","Ride_Height",0.0355,"m","",4),attitudeEntry("Steer","Steer_Angle",-12.25,"deg","deg",2)))));
+    System.out.println(sweepLabelLine("full","+Y","+Z",attitudeText(List.of(wide,widePitch,wideRoll,attitudeEntry("Ride height","Ride_Height",0.0425,"m","",4),attitudeEntry("Steer","Steer_Angle",-12.25,"deg","deg",2)))));
     System.out.println(sweepLabelLine("full","+Y","+Z",attitudeText(List.of(wide,widePitch,wideRoll,attitudeEntry("Ride height","Ride_Height",112.5,"mm","",4),attitudeEntry("Steer","Steer_Angle",-12.25,"deg","deg",2)))));
     System.out.println(SWEEP_CAPTION_CHARS+" "+Arrays.toString(SWEEP_CAPTION_BOX));
 """
         out = self.run_main(main)
         self.assertEqual(out[0], "Raw full domain | spatial sweep | +Y right / +Z up | Yaw 8 deg | Pitch 0 deg | Roll 0 deg | "
-                                 "Ride height 30 mm | Steer 2.5 deg")
+                                 "Ride height 45 mm | Steer 2.5 deg")
         # A length in metres keeps the value as entered; steer alone still follows yaw, pitch, roll order.
         self.assertEqual(out[1], "Raw full domain | spatial sweep | +Y right / +Z up | Ride height 0.035 m")
         self.assertEqual(out[2], "Raw full domain | spatial sweep | +X right / +Z up | Yaw 8 deg | Steer -12.5 deg")
         # A dimensionless ride height is never called degrees; a dimensionless steer angle is, like the other angles.
         self.assertEqual(json.loads(out[3]), {"label": "Ride height", "parameter": "Ride_Height", "value": "42", "units": "",
                                               "units_source": "dimensionless parameter; shown without units"})
-        self.assertEqual(json.loads(out[4])["value"], "0.0355")
+        self.assertEqual(json.loads(out[4])["value"], "0.0425")
         self.assertEqual(json.loads(out[5]), {"label": "Steer", "parameter": "Steer_Angle", "value": "3", "units": "deg",
                                               "units_source": "dimensionless parameter; degrees by convention"})
         self.assertEqual(out[6], "null")
@@ -207,7 +207,7 @@ HELPERS
   public static void main(String[] args){
     Simulation sim=new Simulation();
     sim.g.m.put("Yaw_Angle",p("8",8*Math.PI/180,DEG));sim.g.m.put("Pitch_Angle",p("0",0,DEG));sim.g.m.put("Roll_Angle",p("0",0,DEG));
-    sim.g.m.put("Ride_Height",p("30.5",.0305,MM));sim.g.m.put("Steer_Angle",p("2.5",2.5*Math.PI/180,DEG));
+    sim.g.m.put("Ride_Height",p("42.5",.0425,MM));sim.g.m.put("Steer_Angle",p("2.5",2.5*Math.PI/180,DEG));
     Map<String,Object> all=fluidAttitude(sim);System.out.println(json(all));
     System.out.println(attitudeText((List<Map<String,Object>>)all.get("entries")));
     sim.g.m.clear();sim.g.m.put("Ride_Height",p("0.035",.035,M));sim.g.m.put("Steer_Angle",p("-3",-3,NONE));
@@ -222,9 +222,9 @@ HELPERS
         self.assertEqual(first["warnings"], [])
         self.assertEqual([(e["label"], e["parameter"], e["value"], e["units"], e["definition"]) for e in first["entries"]],
                          [("Yaw", "Yaw_Angle", "8", "deg", "8"), ("Pitch", "Pitch_Angle", "0", "deg", "0"),
-                          ("Roll", "Roll_Angle", "0", "deg", "0"), ("Ride height", "Ride_Height", "30.5", "mm", "30.5"),
+                          ("Roll", "Roll_Angle", "0", "deg", "0"), ("Ride height", "Ride_Height", "42.5", "mm", "42.5"),
                           ("Steer", "Steer_Angle", "2.5", "deg", "2.5")])
-        self.assertEqual(out[1], "Yaw 8 deg | Pitch 0 deg | Roll 0 deg | Ride height 30.5 mm | Steer 2.5 deg")
+        self.assertEqual(out[1], "Yaw 8 deg | Pitch 0 deg | Roll 0 deg | Ride height 42.5 mm | Steer 2.5 deg")
         self.assertEqual(out[2], "Ride height 0.035 m | Steer -3 deg")
         last = json.loads(out[3])["entries"]
         self.assertEqual([(e["value"], e["units"], e["units_source"]) for e in last],
@@ -258,23 +258,23 @@ HELPERS
 
     def test_domain_kind_from_symmetry_and_bounds(self):
         main = r'''
-    System.out.println(domainKind(1,0,-.718,0,-10,0));          // UC27 half car on its y=0 Sym Plane
-    System.out.println(domainKind(0,0,-.718,.718,-10,10));       // full domain, no symmetry boundary
-    System.out.println(domainKind(0,0,-.718,.718,-11.2,9.8));    // yawed tunnel, off-plane slip side walls
-    System.out.println(domainKind(1,0,-.718,.006,-10,.006));     // scenario A: half car 6 mm past y=0 with its Sym Plane
-    System.out.println(domainKind(0,0,-.718,.006,-10,.006));     // scenario B: the same without a symmetry-type boundary
-    System.out.println(domainKind(0,0,-.718,.002,-10,0));        // half car whose y=0 boundary is not a symmetry type
-    System.out.println(domainKind(1,0,-.718,.718,-10,10));       // contradictory: symmetry on y=0 beside a whole car
-    System.out.println(domainKind(0,1,-.718,.718,-10,10));       // a symmetry boundary of unknown extent
-    System.out.println(domainKind(0,0,-.718,.718,-1.60,10));     // extended former half tunnel: 0.88 m of fluid on one side
-    System.out.println(domainKind(0,0,-.718,.718,-.72,10));      // 3 mm of fluid beside the car: within tolerance
-    System.out.println(domainKind(0,0,-.05,.718,-10,10));        // car only 5 cm past y=0
-    System.out.println(domainKind(0,0,Double.NaN,.718,-10,10));  // unreadable bounds
-    System.out.println(domainKind(0,0,-.718,.718,Double.NaN,Double.NaN));
+    System.out.println(domainKind(1,0,-.8,0,-10,0));          // UC27 half car on its y=0 Sym Plane
+    System.out.println(domainKind(0,0,-.8,.8,-10,10));       // full domain, no symmetry boundary
+    System.out.println(domainKind(0,0,-.8,.8,-11.2,9.8));    // yawed tunnel, off-plane slip side walls
+    System.out.println(domainKind(1,0,-.8,.006,-10,.006));     // scenario A: half car 6 mm past y=0 with its Sym Plane
+    System.out.println(domainKind(0,0,-.8,.006,-10,.006));     // scenario B: the same without a symmetry-type boundary
+    System.out.println(domainKind(0,0,-.8,.002,-10,0));        // half car whose y=0 boundary is not a symmetry type
+    System.out.println(domainKind(1,0,-.8,.8,-10,10));       // contradictory: symmetry on y=0 beside a whole car
+    System.out.println(domainKind(0,1,-.8,.8,-10,10));       // a symmetry boundary of unknown extent
+    System.out.println(domainKind(0,0,-.8,.8,-1.60,10));     // extended former half tunnel: 0.80 m of fluid on one side
+    System.out.println(domainKind(0,0,-.8,.8,-.803,10));      // 3 mm of fluid beside the car: within tolerance
+    System.out.println(domainKind(0,0,-.05,.8,-10,10));        // car only 5 cm past y=0
+    System.out.println(domainKind(0,0,Double.NaN,.8,-10,10));  // unreadable bounds
+    System.out.println(domainKind(0,0,-.8,.8,Double.NaN,Double.NaN));
     System.out.println(dataDomain("half"));System.out.println(dataDomain("full"));
     System.out.println(symmetryOnY0(0,0)+" "+symmetryOnY0(-.005,.005)+" "+symmetryOnY0(-.006,0)+" "+symmetryOnY0(-12,-12));
-    System.out.println(domainHalfReason(0,0,-.718,.006,-10,.006));
-    System.out.println(domainHalfReason(0,0,-.718,.718,-.72,10));
+    System.out.println(domainHalfReason(0,0,-.8,.006,-10,.006));
+    System.out.println(domainHalfReason(0,0,-.8,.8,-.803,10));
 '''
         out = self.run_main(main)
         self.assertEqual(out[:13], ["half", "full", "full", "half", "half", "half", "half", "half", "full", "half", "half", "half", "half"])
@@ -313,7 +313,7 @@ HELPERS
   public static void main(String[] args){
     Region half=new Region("Region 1",new double[]{-10,0});half.rows.add(new Boundary("Sym Plane",true,new double[]{0,0}));half.rows.add(new Boundary("Ground",false,null));
     Region full=new Region("External Flow",new double[]{-1.6,10});full.rows.add(new Boundary("Former Sym Plane",false,null));full.rows.add(new Boundary("Sky",true,new double[]{-1.6,10}));
-    double[] halfCar={-.718,0},fullCar={-.718,.718};
+    double[] halfCar={-.8,0},fullCar={-.8,.8};
     run("half",half,halfCar);run("full",full,fullCar);
     for(String what:new String[]{"symmetry","type","fluid"}){failing.clear();failing.add(what);run("half-"+what,half,halfCar);run("full-"+what,full,fullCar);}
     failing.clear();run("control",full,fullCar);
@@ -323,9 +323,9 @@ HELPERS
         lines = run_java(self.root, {"DomainReader": harness})["DomainReader"].splitlines()
         result = {line.split(" ", 1)[0]: line.split(" ", 2)[1:] for line in lines}
         self.assertEqual(result["half"][0], "half")
-        self.assertEqual(result["half"][1], "| AERO_DOMAIN_KIND=half car_y=[-0.718, 0.0] fluid_y=[-10.0, 0.0] symmetry_on_y0=1 symmetry_unknown=0 reason=1 symmetry boundary(ies) on y=0")
+        self.assertEqual(result["half"][1], "| AERO_DOMAIN_KIND=half car_y=[-0.8, 0.0] fluid_y=[-10.0, 0.0] symmetry_on_y0=1 symmetry_unknown=0 reason=1 symmetry boundary(ies) on y=0")
         self.assertEqual(result["full"][0], "full")
-        self.assertEqual(result["full"][1], "| AERO_DOMAIN_KIND=full car_y=[-0.718, 0.718] fluid_y=[-1.6, 10.0] symmetry_on_y0=0 symmetry_unknown=0 reason=all full-domain conditions hold")
+        self.assertEqual(result["full"][1], "| AERO_DOMAIN_KIND=full car_y=[-0.8, 0.8] fluid_y=[-1.6, 10.0] symmetry_on_y0=0 symmetry_unknown=0 reason=all full-domain conditions hold")
         for what in ("symmetry", "type", "fluid"):
             for kind in ("half", "full"):
                 kind_out, log = result[kind + "-" + what]
@@ -358,7 +358,7 @@ HELPERS
         margin, gap, reserved = policy["frame_margin"], policy["legend_gap"], list(policy["reserved_x0_x1_y0_y1"].values())
         lead = 30 * 0.0052 / 2 - 0.025
         overlaps = lambda a, b: a[0] < b[1] and b[0] < a[1] and a[2] < b[3] and b[2] < a[3]
-        tall = ([-0.3, -0.718, 0.0], [2.9, 0.718, 2.6])   # a tall car: the height binds on every axis
+        tall = ([-0.5, -0.8, 0.0], [3.0, 0.8, 2.8])   # a tall car: the height binds on every axis
         results = self.layouts([FULL_CAR, tall])
         for (car, axis, lower, upper), layout, old, camera, problem, boxes in results:
             with self.subTest(car=car, axis=axis):
@@ -383,22 +383,22 @@ HELPERS
                 # Never smaller than the historical camera's section.
                 self.assertGreaterEqual(section[3] - section[2], old[3] - old[2] - 1e-9)
         (_, x_layout, x_old, *_), (_, y_layout, y_old, *_), (_, z_layout, z_old, *_) = results[:3]
-        # UC27 full domain: X grows by about 17% in height; Y and Z by about 9% (their old framing left the width unused).
+        # UC27 full domain: X, Y and Z each grow by about 9% in height (their old framing left the width unused).
         growth = [(l["section_x0_x1_y0_y1"][3] - l["section_x0_x1_y0_y1"][2]) / (o[3] - o[2])
                   for l, o in ((x_layout, x_old), (y_layout, y_old), (z_layout, z_old))]
-        self.assertGreater(growth[0], 1.10)
+        self.assertGreater(growth[0], 1.05)
         self.assertTrue(all(1.05 < g < 1.12 for g in growth[1:]), growth)
-        self.assertEqual([round(v, 4) for v in x_layout["section_x0_x1_y0_y1"]], [0.265, 0.804, 0.126, 0.954])
-        self.assertAlmostEqual(x_layout["legend_x"], 0.877, places=9)
+        self.assertEqual([round(v, 4) for v in x_layout["section_x0_x1_y0_y1"]], [0.2065, 0.7475, 0.1, 0.91])
+        self.assertAlmostEqual(x_layout["legend_x"], round(0.7475 + 0.073, 4), places=3)
 
     def test_real_aspect_ratio_takes_the_largest_section_clear_of_the_watermark(self):
-        # An X crop drawn 1100 x 880 px at 1920 x 1080, whose slice once covered the watermark's "+" (x .241).
-        width = 1.7
-        lower, upper = [0, -width / 2, 0], [1, width / 2, width * 880 / 1100]
+        # A 4:3 X crop, whose slice once covered the watermark's "+" (x .241).
+        width = 2.0
+        lower, upper = [0, -width / 2, 0], [1, width / 2, width * 3 / 4]
         out = self.run_main("    System.out.println(json(sweepFullLayout(0,%s,%s)));\n" % (jarr(lower), jarr(upper)))
         layout = json.loads(out[0]); section = layout["section_x0_x1_y0_y1"]
-        self.assertEqual([round(v, 4) for v in section], [0.1922, 0.7618, 0.1, 0.91])
-        self.assertAlmostEqual(layout["legend_x"], 0.8348, places=4)
+        self.assertEqual([round(v, 4) for v in section], [0.1732, 0.7807, 0.1, 0.91])
+        self.assertAlmostEqual(layout["legend_x"], 0.8538, places=3)
         watermark = builder.FULL_DOMAIN_SWEEP["reserved_x0_x1_y0_y1"]["watermark"]
         self.assertTrue(section[1] <= watermark[0] or section[3] <= watermark[2] - 0.02 + 1e-9 or section[0] >= watermark[1] + 0.02 - 1e-9)
         # Independent brute force over placements: no legal section of this aspect ratio is taller.

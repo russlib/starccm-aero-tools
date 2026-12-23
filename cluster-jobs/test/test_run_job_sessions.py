@@ -158,7 +158,7 @@ class Sessions(unittest.TestCase):
 
     @staticmethod
     def refused(star):
-        yield 'Server::start -host fc20452 -port 47827'
+        yield 'Server::start -host node104 -port 47827'
         yield 'Error: License checkout failed for ccmppower'
         yield 1
 
@@ -364,7 +364,7 @@ class Sessions(unittest.TestCase):
         self.assertEqual(options['env']['SLURM_CONF_SERVER'], 'slurmctld:6817')
         # The step manager can omit running steps: unknown, without a query, read from the job environment.
         calls.clear()
-        with patch.dict(os.environ, dict(SLURM_STEPMGR='fc30001')):
+        with patch.dict(os.environ, dict(SLURM_STEPMGR='node105')):
             self.assertIsNone(run_job.job_steps('123', run=squeue('123.batch\n123.extern\n')))
         self.assertEqual(calls, [])
         for stdout, expected in [
@@ -725,7 +725,7 @@ class Sessions(unittest.TestCase):
 
     def test_the_step_manager_leaves_other_node_ranks_unconfirmed(self):
         self.plan()
-        os.environ.update(SLURM_JOB_NUM_NODES='2', SLURM_STEPMGR='fc30001')
+        os.environ.update(SLURM_JOB_NUM_NODES='2', SLURM_STEPMGR='node105')
         with patch.object(run_job, 'job_steps', lambda job, timeout: []):
             self.scripts = [self.setup_script(), self.solve_script()]
             self.assert_no_solve('Setup-session STAR ranks on other nodes could not be confirmed ended (the Slurm step manager '

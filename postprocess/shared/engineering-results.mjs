@@ -153,7 +153,7 @@ export function validateEngineeringResults(raw, job) {
 }
 
 // Example value: set your own car's design wheelbase.
-const DESIGN_WHEELBASE_M = 1.600;
+const DESIGN_WHEELBASE_M = 1.700;
 
 // Reference shares require the same qualified ground-plane equivalent as saved shares.
 export function deriveReferenceBalance(balance, geometry) {

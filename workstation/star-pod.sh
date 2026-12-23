@@ -14,7 +14,7 @@ LICPATH="${STARCCM_POD_LICPATH:-1999@flex.cd-adapco.com}"
 FABRIC="${STARCCM_FABRIC:-tcp}"
 if [[ ! -s "$KEYFILE" ]]; then
   echo "ERROR: PoD key file empty: $KEYFILE" >&2
-  echo "  echo 'YOUR-POD-KEY' > $KEYFILE && chmod 600 $KEYFILE" >&2
+  echo "  Open that file in a text editor, paste the key, save, then run: chmod 600 $KEYFILE" >&2
   exit 3
 fi
 PODKEY="$(tr -d '[:space:]' < "$KEYFILE")"

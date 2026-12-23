@@ -13,7 +13,7 @@ import resource_usage
 from resource_usage import cpu_binding, cpu_binding_lines, format_cpu_list, parse_cpu_list
 import run_job
 
-# Job 1816638: the Slurm cpuset on shared node fc30668 and the 16 cores its
+# Job 1816638: the Slurm cpuset on a shared node and the 16 cores its
 # 160 ranks were stacked on (10 per core).
 CPUSET = '0-105,116-169'
 STACKED = [1, 24, 25, 48, 49, 72, 73, 96, 97, 120, 121, 144, 145, 168, 169, 0]
@@ -233,23 +233,23 @@ class MultiNode(unittest.TestCase):
 
     def test_node_binding_counts_this_users_ranks_on_the_node(self):
         proc = self.node_proc(192, lambda i: i, foreign=3)
-        summary = resource_usage.node_binding(proc.path, uid=1000, host='fc20225')
-        self.assertEqual(summary, dict(host='fc20225', ranks=192, distinct_cores=192, running_cpus=192, rank_cpus='0-191'))
+        summary = resource_usage.node_binding(proc.path, uid=1000, host='node102')
+        self.assertEqual(summary, dict(host='node102', ranks=192, distinct_cores=192, running_cpus=192, rank_cpus='0-191'))
 
     def node(self, host, ranks, cores):
         return dict(host=host, ranks=ranks, distinct_cores=cores, running_cpus=cores, rank_cpus='0-191' if cores == 192 else '0')
 
     def test_two_whole_nodes_report_384_ranks_and_each_node(self):
-        lines = cpu_binding_lines(resource_usage.combine_nodes([self.node('fc20210', 192, 192), self.node('fc20225', 192, 192)]))
+        lines = cpu_binding_lines(resource_usage.combine_nodes([self.node('node101', 192, 192), self.node('node102', 192, 192)]))
         self.assertEqual(lines, [
             'CPU_BINDING ranks=384 distinct_cores=384 cpuset=per-node running_cpus=384 nodes=2',
-            'CPU_BINDING_NODE host=fc20210 ranks=192 distinct_cores=192 rank_cpus=0-191 running_cpus=192',
-            'CPU_BINDING_NODE host=fc20225 ranks=192 distinct_cores=192 rank_cpus=0-191 running_cpus=192'])
+            'CPU_BINDING_NODE host=node101 ranks=192 distinct_cores=192 rank_cpus=0-191 running_cpus=192',
+            'CPU_BINDING_NODE host=node102 ranks=192 distinct_cores=192 rank_cpus=0-191 running_cpus=192'])
 
     def test_stacking_on_one_node_is_reported_for_that_node(self):
-        lines = cpu_binding_lines(resource_usage.combine_nodes([self.node('fc20210', 192, 192), self.node('fc20225', 192, 1)]))
+        lines = cpu_binding_lines(resource_usage.combine_nodes([self.node('node101', 192, 192), self.node('node102', 192, 1)]))
         self.assertEqual(len(lines), 4)
-        self.assertTrue(lines[3].startswith('CPU_BINDING_OVERSUBSCRIBED 192 STAR ranks on fc20225 may run on only 1 cores'))
+        self.assertTrue(lines[3].startswith('CPU_BINDING_OVERSUBSCRIBED 192 STAR ranks on node102 may run on only 1 cores'))
 
     def fake_srun(self, stdout='', error=None):
         calls = []
@@ -262,24 +262,24 @@ class MultiNode(unittest.TestCase):
         return run, calls
 
     def test_all_nodes_binding_runs_one_overlapping_srun_step(self):
-        out = '\n'.join(json.dumps(self.node(host, 192, 192)) for host in ('fc20225', 'fc20210')) + '\nnoise\n'
+        out = '\n'.join(json.dumps(self.node(host, 192, 192)) for host in ('node102', 'node101')) + '\nnoise\n'
         run, calls = self.fake_srun(out)
         summary = run_job.all_nodes_binding(ROOT, nodes=2, run=run)
-        self.assertEqual((summary['ranks'], summary['distinct_cores'], [n['host'] for n in summary['nodes']]), (384, 384, ['fc20210', 'fc20225']))
+        self.assertEqual((summary['ranks'], summary['distinct_cores'], [n['host'] for n in summary['nodes']]), (384, 384, ['node101', 'node102']))
         command, options = calls[0]
         self.assertEqual(command[:5], ['srun', '--overlap', '--nodes=2', '--ntasks-per-node=1', '--cpus-per-task=1'])
         self.assertEqual(command[-2:], [str(Path(run_job.__file__).with_name('resource_usage.py')), '--node-binding'])
         self.assertEqual(options['timeout'], run_job.NODE_BINDING_TIMEOUT_SECONDS)
 
     def test_missing_nodes_or_srun_failures_leave_the_total_short_so_it_samples_again(self):
-        run, _ = self.fake_srun(json.dumps(self.node('fc20210', 192, 192)) + '\n{"host": "fc20225", "ranks": "x"}\n')
+        run, _ = self.fake_srun(json.dumps(self.node('node101', 192, 192)) + '\n{"host": "node102", "ranks": "x"}\n')
         self.assertEqual(run_job.all_nodes_binding(ROOT, nodes=2, run=run)['ranks'], 192)
         for error in (FileNotFoundError('srun'), subprocess.TimeoutExpired('srun', 60)):
             run, _ = self.fake_srun(error=error)
             self.assertEqual(run_job.all_nodes_binding(ROOT, nodes=2, run=run), dict(ranks=0, distinct_cores=0, running_cpus=0, cpuset='per-node', nodes=[]))
 
     def test_threaded_check_waits_for_all_384_ranks_and_logs_from_poll(self):
-        samples = iter([[self.node('fc20210', 192, 192)], [self.node('fc20210', 192, 192), self.node('fc20225', 192, 192)]])
+        samples = iter([[self.node('node101', 192, 192)], [self.node('node101', 192, 192), self.node('node102', 192, 192)]])
         sample = lambda pid: resource_usage.combine_nodes(next(samples))
         written = []
         check = run_job.CpuBindingCheck(ROOT, written.append, 384, 0, delay=60, attempts=4, sample=sample)

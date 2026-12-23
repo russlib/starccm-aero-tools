@@ -45,6 +45,10 @@ run all of it. If you are setting it up, start with [Set this up with your AI](S
 4. **Use your own part names.** These lists hold the team's boundary names and must match
    your `.sim` file:
    - `cluster-jobs/templates/FirRun.java`: `car` in `prepareTelemetry()`
+   - `cluster-jobs/templates/monitoring.py`: `CAR_BOUNDARIES`. Reports for a part missing from this list are
+     dropped without a message.
+   - `postprocess/shared/engineering-results.mjs`: `DESIGN_WHEELBASE_M`, an example wheelbase used for the
+     front/rear balance. Set your own.
    - `postprocess/completed-exports/field/templates/ExportResultSweep4K.java`:
      `CAR_NAMES`, `CORE_CAR_NAMES`, `NON_CAR_NAMES`
    - `postprocess/completed-exports/mesh/templates/ExportMeshGallerySweep.java`:

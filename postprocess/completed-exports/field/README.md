@@ -192,7 +192,7 @@ evidence such as a y=0 symmetry plane beside a whole car, and any exception whil
 reading bounds, boundary types or symmetry extents. The check never fails a
 source. Only a full source gets new behaviour. Every sweep and streamline-stills
 job writes one log line with the evidence and the decision, for half and full
-alike, for example `AERO_DOMAIN_KIND=half car_y=[-0.718, 0.006] fluid_y=[-10.0,
+alike, for example `AERO_DOMAIN_KIND=half car_y=[-0.8, 0.006] fluid_y=[-10.0,
 0.006] symmetry_on_y0=1 symmetry_unknown=0 reason=1 symmetry boundary(ies) on
 y=0`. A half source adds nothing to `render-config.json`.
 
@@ -227,8 +227,8 @@ legend are laid out:
   Half-car sweeps keep their camera and legend: a half-car X section ends at y=0,
   about 0.54 of the width, which is why the r3 review could pull its legend in to
   0.64.
-- For an example full-domain X sweep (crop drawn 1100 x 880 px at 1920 x 1080), the section is x 0.192-0.762, y 0.10-0.91 of the frame, with
-  the legend bar at x 0.835. The window below the watermark and right of the triad
+- For an example full-domain X sweep (a 4:3 crop), the section is x 0.173-0.781, y 0.10-0.91 of the frame, with
+  the legend bar at x 0.854. The window below the watermark and right of the triad
   binds, and a brute-force search over placements finds no taller legal section.
   Y and Z gain about 9% over their earlier framing, which used 0.72 of the width
   where 0.78 is free.
@@ -260,7 +260,7 @@ A full-domain sweep's lower third also shows the fluid volume's attitude and the
 car setup when the solved sim has the global parameters `Yaw_Angle`,
 `Pitch_Angle`, `Roll_Angle`, `Ride_Height` or `Steer_Angle` (the front wheel
 angle), for example `Raw full domain | spatial sweep | +Y right / +Z up | Yaw 8
-deg | Pitch 0 deg | Roll 0 deg | Ride height 30 mm | Steer 2.5 deg`. The names
+deg | Pitch 0 deg | Roll 0 deg | Ride height 45 mm | Steer 2.5 deg`. The names
 are defined once, in `ATTITUDE_PARAMETERS` in the macro; rename them there. They are read from the live sim's global parameters
 (the solved source of truth), not from the submit-time `variables.json`.
 
@@ -593,7 +593,7 @@ lighting is ambient, diffuse, specular, specular power; only specular is set to
 full-car stills' wall shear code path, so a change to it applies to them too.
 
 They are separate targets so a sim without a Wall Shear Stress scene still gets
-its pressure still. In the UC27 50 mm sim (job 1816638) the saved `Wall Shear
+its pressure still. In one UC27 sim (job 1816638) the saved `Wall Shear
 Stress` scene holds an outline and one vector displayer of the field (no scalar);
 its saved magnitude range reads 0 to 2 Pa in the input file. The still takes that
 displayer's colour map and LIC settings. It draws the built-in vector itself on a
@@ -730,7 +730,7 @@ The camera sits on -Z looking up +Z, with screen up -Y and parallel projection,
 so +X (the nose) is on the right as in the streamline side and top views.
 
 Both halves are shown. The UC27 sims are half-car models cut on the y=0
-symmetry plane (raw car bounds y -0.718 to 0 m), so the earlier stills stopped at
+symmetry plane (raw car bounds y -0.8 to 0 m), so the earlier stills stopped at
 the centreline. When the raw car bounds touch y=0 from one side (within 5 mm), the
 one car displayer gets a mirror transform across y=0 and the camera fits the
 mirrored extent, y from -max|y| to +max|y|. The mirror is the solver's own
@@ -746,8 +746,8 @@ the shown bounds, every symmetric repeat seen and the mirror chosen) and
 
 The shown car bounds, without padding, fill x 0.02-0.98 or y 0.25-0.98 of the
 frame, whichever binds first, centred there: as close as the frame allows with the
-whole car in view. For mirrored UC27 the car's full width (1.43 m) binds: it fills
-the y band and about 0.86 of the width, with the centreline in the middle of the
+whole car in view. For mirrored UC27 the car's full width binds: it fills
+the y band, with the centreline in the middle of the
 band. The STAR 20.04 API compile check covers the transform calls; that the
 mirror draws on the pressure scalar and on the wall shear LIC vector displayer is
 unverified until a native Fir preview.
@@ -799,8 +799,8 @@ domain is swept on both sides through y = 0. All the plot's plane sections move
 to each station together. The plot is exported as CSV and parsed: STAR 20.04 pads
 a shorter data set by repeating its last point and writes `null` for an empty
 one, and both are removed. The points are packed as little-endian int16 at
-0.1 mm in x and 0.001 in Cp; a value that does not fit fails the job, never
-clips. `cp-sweep-reference.csv` is STAR's own export of the plot as saved.
+0.1 mm in x and 0.001 in Cp; an x that does not fit fails the job. A Cp
+beyond ±32.767 is clipped, and `clipped_values` records how many were. `cp-sweep-reference.csv` is STAR's own export of the plot as saved.
 A preview exports only the first, saved-plane and last stations.
 
 The packing and CSV rules mirror `postprocess/shared/cp-sweep-model.mjs`, and
@@ -810,7 +810,7 @@ team's website refused any point-count difference or |dCp| above 0.02.
 
 Allocation: 64 CPUs, 240 GiB (216 GiB guard). The time limit depends on the
 source size. Up to 120 M cells it is 15 minutes, at most 16 billed core-hours.
-The pipeline job on run 6430019 (94 M cells, half car, 70 stations, Fir
+The pipeline job on run 6430019 (94 M cells, half car, Fir
 6619047) took 7.2 min, 7.64 core-hours. Above 120 M cells it is 30 minutes, at
 most 32 core-hours. That covers a 200 M cell full domain: about twice the
 stations (both sides), each slower on the larger mesh. A timed-out sweep costs

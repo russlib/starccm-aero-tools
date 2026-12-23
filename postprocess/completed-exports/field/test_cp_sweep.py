@@ -105,22 +105,22 @@ class CpSweepTargetTests(unittest.TestCase):
     @unittest.skipUnless(JDK, "JDK not installed")
     def test_station_grid_domain_and_bounds(self):
         main = "".join([
-            # A half car from -0.705 m to the symmetry plane, saved plane at -0.39 m.
-            'long[] h=cpStations(-0.705,-2E-6,CP_DY,CP_EDGE_INSET,-0.39,Double.NaN);',
+            # A half car from -0.805 m to the symmetry plane, saved plane at -0.35 m.
+            'long[] h=cpStations(-0.805,-2E-6,CP_DY,CP_EDGE_INSET,-0.35,Double.NaN);',
             'System.out.println(h.length+" "+h[0]+" "+h[h.length-1]);',
             # A full domain sweeps both sides, through the centreline.
-            'long[] f=cpStations(-0.705,0.705,CP_DY,CP_EDGE_INSET,-0.39,-0.3955);',
-            'System.out.println(f.length+" "+f[0]+" "+f[f.length-1]+" "+Arrays.binarySearch(f,0L)+" "+(Arrays.binarySearch(f,-395500L)>=0));',
+            'long[] f=cpStations(-0.805,0.805,CP_DY,CP_EDGE_INSET,-0.35,-0.3555);',
+            'System.out.println(f.length+" "+f[0]+" "+f[f.length-1]+" "+Arrays.binarySearch(f,0L)+" "+(Arrays.binarySearch(f,-355500L)>=0));',
             # -50 mm and -10 mm lie within the 0.5 mm inset of the -50.3 mm and -9.8 mm edges, so are left out.
             'long[] e=cpStations(-0.0503,-0.0098,CP_DY,CP_EDGE_INSET);System.out.println(Arrays.toString(e));',
-            'System.out.println(cpDomain(-0.705,-2e-6,CP_SIDE_TOLERANCE)+" "+cpDomain(-0.7,0.7,CP_SIDE_TOLERANCE)+" "+cpDomain(2e-6,0.7,CP_SIDE_TOLERANCE)+" "+cpDomain(-0.7,-0.2,CP_SIDE_TOLERANCE));',
+            'System.out.println(cpDomain(-0.805,-2e-6,CP_SIDE_TOLERANCE)+" "+cpDomain(-0.7,0.7,CP_SIDE_TOLERANCE)+" "+cpDomain(2e-6,0.7,CP_SIDE_TOLERANCE)+" "+cpDomain(-0.7,-0.2,CP_SIDE_TOLERANCE));',
             'for(double[] bad:new double[][]{{0,0,0.01},{Double.NaN,1,0.01},{-1,1,1e-4},{-3,3,0.01}}){',
             '  try{cpStations(bad[0],bad[1],bad[2],CP_EDGE_INSET);System.out.println("accepted");}catch(IllegalStateException x){System.out.println("refused");}}',
         ])
         lines = run_helpers(self.root / "grid", main)
-        self.assertEqual(lines[0], "70 -700000 -10000")
+        self.assertEqual(lines[0], "80 -800000 -10000")
         count, first, last, zero, parameter = lines[1].split()
-        self.assertEqual((count, first, last, parameter), ("142", "-700000", "700000", "true"))
+        self.assertEqual((count, first, last, parameter), ("162", "-800000", "800000", "true"))
         self.assertGreaterEqual(int(zero), 0)
         self.assertEqual(lines[2], "[-40000, -30000, -20000]")
         self.assertEqual(lines[3], "half full half one-side")
@@ -137,9 +137,9 @@ class CpSweepTargetTests(unittest.TestCase):
             'System.out.println(cpStreamwise("DIRECTION",new double[]{-1,0,0}));',
             'System.out.println(cpStreamwise("SCALAR",new double[]{1,0,0}));',
             'System.out.println(cpStreamwise("DIRECTION",null));',
-            # Half car (-0.705 m to the symmetry plane): 0 and anything inside the 0.5 mm inset fall back; full domain keeps 0.
-            'for(double y:new double[]{0,-0.0004,-0.0006,-0.39,-0.7044,-0.71,Double.NaN})System.out.print(cpParameterUsable(y,-0.705,-2e-6,CP_EDGE_INSET)+" ");',
-            'System.out.println();System.out.println(cpParameterUsable(0,-0.705,0.705,CP_EDGE_INSET));',
+            # Half car (-0.805 m to the symmetry plane): 0 and anything inside the 0.5 mm inset fall back; full domain keeps 0.
+            'for(double y:new double[]{0,-0.0004,-0.0006,-0.35,-0.8044,-0.81,Double.NaN})System.out.print(cpParameterUsable(y,-0.805,-2e-6,CP_EDGE_INSET)+" ");',
+            'System.out.println();System.out.println(cpParameterUsable(0,-0.805,0.805,CP_EDGE_INSET));',
         ])
         lines = run_helpers(self.root / "axes", main)
         self.assertEqual(lines[0], "null")
