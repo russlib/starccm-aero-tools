@@ -92,6 +92,8 @@ Slurm, so do not start with them, and skip `tools/adapt_site.py`.
    ideas; they will not run unchanged without Slurm.
 5. Then add what they asked for in question 1. The macros in `postprocess/` hold the team's car part
    names, listed in [ADAPTING.md](ADAPTING.md).
+6. To see what a finished run can look like, start [`viewer/`](../viewer/README.md). It opens with the team's
+   example run. Putting the person's own run in it is not automated yet; its README describes the files.
 
 **A Slurm cluster.** Follow the steps in [ADAPTING.md](ADAPTING.md). Never run STAR-CCM+ on a login
 node. Before the first job, read that cluster's own rules on job size and cost.

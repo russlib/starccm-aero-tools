@@ -13,6 +13,7 @@ run all of it. If you are setting it up, start with [Set this up with your AI](S
 | Change parameters or sweep speed | `cluster-jobs/ParameterOverrides.java`, `cluster-jobs/lib/sweep.mjs` | STAR-CCM+ |
 | Render pressure, velocity and vorticity videos, and stills | [`postprocess/completed-exports/`](../postprocess/completed-exports/README.md) | STAR-CCM+, Slurm, ffmpeg |
 | Get forces, centre of pressure and ClA from a finished run | [`postprocess/engineering-results-any/`](../postprocess/engineering-results-any/README.md) | STAR-CCM+, Slurm |
+| Look at a finished run as a web page | [`viewer/`](../viewer/README.md). Filling it from your own run is not automated yet. | Python 3 |
 | Run STAR-CCM+ on one workstation with a Power-on-Demand key | [`workstation/star-pod.sh`](../workstation/star-pod.sh) | STAR-CCM+ on Linux or WSL |
 | Decide how long to run and how many cores to use | [Run sizing](run-sizing.md) | nothing |
 | Avoid failures we already hit | [Lessons](LESSONS.md) | nothing |

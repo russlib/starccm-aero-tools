@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Results of one finished STAR-CCM+ run.">
+  <link rel="icon" href="data:,">
+  <title>Run viewer</title>
+  <link rel="stylesheet" href="/app.css">
+  <link rel="stylesheet" href="/run-variables.css">
+  <link rel="stylesheet" href="/run-progress.css">
+  <link rel="stylesheet" href="/compare.css">
+  <link rel="stylesheet" href="/streamline-stills.css">
+  <link rel="stylesheet" href="/chains.css">
+  <link rel="stylesheet" href="/cop-balance.css">
+  <link rel="stylesheet" href="/viewer.css">
+  <!-- First and not deferred: it answers the other scripts' data requests. -->
+  <script src="/run-data.js"></script>
+  <script src="/slots.js" defer></script>
+  <script src="/run-artifacts.js" defer></script>
+  <script src="/run-chain-model.js" defer></script>
+  <script src="/chains.js" defer></script>
+  <script src="/baseline.js" defer></script>
+  <script src="/compare-statistics.js" defer></script>
+  <script src="/compare.js" defer></script>
+  <script src="/streamline-stills.js" defer></script>
+  <script src="/youtube.js" defer></script>
+  <script src="/cop-convention.js" defer></script>
+  <script src="/cop-agreement.js" defer></script>
+  <script src="/engineering-results.js" defer></script>
+  <script src="/cop-balance.js" defer></script>
+  <script src="/run-variables.js" defer></script>
+  <script src="/run-header.js" defer></script>
+  <script src="/run-charts.js" defer></script>
+  <script src="/run-list.js" defer></script>
+  <script src="/run-detail.js" defer></script>
+  <script src="/run-media.js" defer></script>
+  <script src="/run-feed.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body class="example-page">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead dashboard-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="Run viewer home"><span>Aero<span class="brand-sub">RUN VIEWER</span></span></a>
+      <!-- Controls the shared scripts expect; never shown here. -->
+      <nav class="tabs" id="tabs" aria-label="Runs" hidden>
+        <button id="activeTab" type="button" aria-current="page">Active jobs <span id="activeCount">0</span></button>
+        <button id="historyTab" type="button">History <span id="historyCount">0</span></button>
+      </nav>
+      <div class="header-controls" id="headerControls" hidden>
+        <details class="feed-details">
+          <summary><span id="feedState" class="status"><span class="dot"></span><span>Frozen snapshot</span></span></summary>
+          <div class="feed-times"><span id="receivedAt"></span><span id="sourceAt"></span><span id="feedNote"></span><div id="firSignin"></div></div>
+        </details>
+        <div class="refresh-controls"><label><input type="checkbox" id="autoRefresh"> Auto-refresh</label><button class="on-dark" id="refresh" type="button">Refresh</button></div>
+      </div>
+      <div class="identity" id="identity" hidden><span class="visually-hidden" id="identityName"></span><button class="on-dark" id="logout" type="button">Sign out</button></div>
+      <span class="private-label" id="privateLabel" hidden></span>
+      <span class="private-label example-label">ON THIS COMPUTER</span>
+    </div>
+  </header>
+  <main id="main">
+    <section class="not-published" id="runMissing" hidden>
+      <h1>Run not found.</h1>
+      <p>Check the name after <code>?run=</code> in the address. Runs are folders in <code>viewer/site/runs</code>.</p>
+      <p><a href="/">Open the example run</a></p>
+    </section>
+    <div class="alert" id="runProblems" role="alert" hidden></div>
+    <div id="loading" class="loading" role="status">Loading the run…</div>
+    <section class="login" id="login" hidden><p id="loginMessage" hidden></p></section>
+    <section id="dashboard" hidden aria-label="Run">
+      <div class="page-heading visually-hidden"><p id="accountLabel">FIR</p><h1 id="pageTitle">Run</h1></div>
+      <div class="feed-warning" id="feedWarning" hidden><strong id="feedWarningTitle"></strong><p id="feedMessage"></p></div>
+      <p id="requestError" class="alert error" role="alert" hidden></p>
+      <section id="firUsage" class="fir-usage" hidden></section>
+      <div class="run-type-filters" id="runTypeFilters" hidden></div>
+      <p class="linked-run-note" id="linkedRunNote" hidden></p>
+      <div class="run-layout"><aside class="run-sidebar" hidden><div class="sidebar-title"><h2 id="listTitle">Runs</h2><p class="run-count" id="runCount"></p></div><label class="run-sort" for="runSort">Sort runs<select id="runSort"><option value="time-desc">Newest allocation first</option></select></label><label class="chain-filter"><input id="completeChainsOnly" type="checkbox"> Verified chains only</label><div id="jobList"></div></aside><section class="run-detail" id="runDetail" tabindex="0" aria-label="Run detail"></section></div>
+    </section>
+  </main>
+  <dialog id="copConventionDialog" class="cop-dialog" aria-labelledby="copConventionTitle" aria-describedby="copConventionNote copConventionFrameNote">
+    <div class="cop-dialog-heading"><h2 id="copConventionTitle">CoP convention</h2><button id="copConventionClose" type="button" aria-label="Close CoP convention">Close</button></div>
+    <p id="copConventionNote">Location convention only. The CoP marker is illustrative, not measured.</p>
+    <svg class="cop-diagram" viewBox="0 0 720 460" role="img" aria-labelledby="copDiagramTitle copDiagramDescription">
+      <title id="copDiagramTitle">Longitudinal CoP convention, viewed from the side</title>
+      <desc id="copDiagramDescription">The rear axle is on the left at x = −L. The front axle is on the right at x = 0. Positive x points forward. An illustrative CoP lies between the axles. L is the wheelbase. The UV25 side view is a visual reference. Its geometry is not verified for this CFD source. Vertical heights are illustrative.</desc>
+      <defs><marker id="copAxisArrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M 0 0 L 8 4 L 0 8 Z" class="cop-arrow"/></marker></defs>
+      <image href="/assets/uv25-side.png" x="48" y="70.91576129198075" width="624" height="286" preserveAspectRatio="xMidYMid meet" aria-hidden="true"/>
+      <path class="cop-axles" d="M 24 335 H 696 M 147.15323281288147 276.209245711565 V 342 M 461.84164810180664 275.63894498348236 V 342"/>
+      <path class="cop-direction" d="M 560 35 H 670" marker-end="url(#copAxisArrow)"/>
+      <text x="615" y="22" text-anchor="middle">+x forward</text>
+      <path class="cop-location" d="M 310 69 V 328 M 303 319 L 310 328 L 317 319"/>
+      <circle class="cop-point" cx="310" cy="335" r="5"/>
+      <text class="cop-point-label" x="310" y="56" text-anchor="middle">x_CoP</text>
+      <text class="cop-reference-label" x="24" y="28" text-anchor="start">UV25 Aero Package (Reference)</text>
+      <text x="147.15323281288147" y="380" text-anchor="middle">Rear axle</text><text x="147.15323281288147" y="402" text-anchor="middle">x = −L</text>
+      <text x="461.84164810180664" y="380" text-anchor="middle">Front axle</text><text x="461.84164810180664" y="402" text-anchor="middle">x = 0</text>
+      <path class="cop-dimension" d="M 147.15323281288147 427 V 447 M 147.15323281288147 440 H 461.84164810180664 M 461.84164810180664 427 V 447"/>
+      <text x="304.49744045734406" y="432" text-anchor="middle">Wheelbase L</text>
+    </svg>
+    <div class="cop-formulas">
+      <p>Front fraction = <span id="copGeneralFormula">(x_CoP − x_rear) / (x_front − x_rear)</span></p>
+      <p>If the report uses the illustrated frame (+x forward, front axle x = 0, rear axle x = −L): <span id="copAxleFormula">(x_CoP + L) / L</span></p>
+      <p>Front % = 100 × front fraction<br>Rear % = 100 − front %</p>
+    </div>
+    <p>Aero balance uses the qualified ground-plane load-equivalent CoP, including drag pitching moment. The raw saved Full_Car_CoP x and location are shown separately unless that x agrees with the ground-plane CoP x to within 1 mm.</p>
+    <p>Design wheelbase (front axle fixed): the headline front aero percentage uses the design wheelbase named beside it, which comes from the run's own data. Keep the saved front axle x and set rear x = front x − the design wheelbase (+x forward). Saved CAD axle spacing and shares remain visible as secondary detail.</p>
+    <p id="copConventionFrameNote" class="cop-note">This illustrated frame is unverified for individual runs and STAR reports. The UV25 image is a visual reference; vertical heights are illustrative. Axle shares require defined vertical downforce and validated axle coordinates in the same frame. Values outside the axle span are not clamped to 0–100%.</p>
+  </dialog>
+  <footer><span>Built by UVic Formula</span><span>Runs on this computer. Videos on YouTube need internet.</span></footer>
+</body>
+</html>

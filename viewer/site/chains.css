@@ -1,0 +1,26 @@
+.chain-panel { border: 1px solid var(--line, #d9ddd5); border-radius: 8px; padding: 18px; background: #fff; }
+.chain-panel h3 { margin: 0 0 10px; }
+.chain-panel summary { cursor: pointer; overflow-wrap: anywhere; }
+.chain-note, .chain-status, .chain-members, .chain-link, .chain-provenance, .chain-owner { font-size: .85rem; line-height: 1.5; margin: 4px 0; }
+.chain-substep { overflow-wrap: normal; white-space: nowrap; display: inline-block; }
+.chain-substep-label { white-space: nowrap; }
+.chain-members { display: flex; flex-direction: column; gap: 4px; }
+.chain-stage-heading { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; font-size: .9rem; }
+.chain-link-hash-verified { color: #235d36; }
+.chain-link-asserted-by-backfill { color: #805300; }
+.chain-link-broken { color: #a32323; }
+.chain-completion { margin: 0; font-size: .9rem; line-height: 1.5; overflow-wrap: anywhere; }
+.chain-steps { padding: 0; margin: 12px 0; list-style: none; }
+.chain-step { min-width: 0; overflow-wrap: anywhere; padding: 10px 0; border-bottom: 1px solid var(--line, #d9ddd5); }
+.chain-step:last-child { border-bottom: 0; }
+.chain-step-state { font-size: .85rem; font-weight: 600; }
+.chain-step-done .chain-step-state, .chain-verified { color: #235d36; }
+.chain-step-failed .chain-step-state { color: #a32323; }
+.chain-step-paused .chain-step-state, .chain-step-interrupted .chain-step-state { color: #805300; }
+.chain-verified { font-size: .75rem; border: 1px solid currentColor; border-radius: 4px; padding: 0 4px; }
+.chain-panel .chain-evidence { margin: 2px 0 0; font-size: .8rem; }
+.chain-panel .chain-claims { font-size: .85rem; line-height: 1.6; overflow-wrap: anywhere; padding-left: 20px; }
+.chain-panel h4 { margin: 16px 0 4px; font-size: .9rem; }
+
+.chain-step-needs-upload .chain-step-state, .chain-step-needs-results .chain-step-state, .chain-substep-needs-upload, .chain-substep-needs-results { color: #805300; }
+.chain-step-replaced { color: #647067; }
