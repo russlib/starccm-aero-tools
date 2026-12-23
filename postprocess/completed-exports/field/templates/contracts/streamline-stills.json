@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "sweep_id": "streamline-stills",
+  "width": 3840,
+  "height": 2160,
+  "views": [
+    "plus-x",
+    "minus-y",
+    "plus-z",
+    "isometric"
+  ],
+  "body_visible": true,
+  "car_surface": {
+    "mode": "saved pressure scalar",
+    "legend": true
+  },
+  "camera_framing": {
+    "fit": "raw car bounds projected on each view's screen axes fill car_width_fill of the width or car_height_fill of the height, whichever binds first; zoom out further only if the padded car box would leave frame_x/frame_y; parallel scale is half the visible height",
+    "car_width_fill": 0.58,
+    "car_height_fill": 0.65,
+    "pad_lower_m": [0.15, 0.15, 0.10],
+    "pad_upper_m": [0.15, 0.15, 0.20],
+    "padding": "stills-only padded car box, symmetric in X; the sweep crop keeps its own padding",
+    "frame_x": [0.04, 0.82],
+    "frame_y": [0.06, 0.94],
+    "legend_x": 0.87,
+    "downstream_xyz": [-1, 0, 0],
+    "placement": "padded box against the upstream side of the frame so free space is downstream; centred along the flow axis"
+  },
+  "enumeration": "all saved star.vis.StreamPart derived parts, one part at a time; seeds and integration unchanged",
+  "zero_parts": "write streamline-inventory.json and fail without images or completion",
+  "pressure_selection": "saved ScalarDisplayer of built-in Pressure with exactly the 13 car boundaries; prefer the one in pressure_preferred_scene, else all candidates must be equivalent (field, parts, units, range, colourmap, fill), else fail listing them; SI Pa, fixed saved range; when the preferred Surface Pressure displayer shows the built-in Pressure Coefficient instead, surface_coefficient applies",
+  "pressure_preferred_scene": "Streamline_and_Surface_Pressure",
+  "streamline_colouring": {
+    "mode": "SCALAR",
+    "field": "magnitude of each saved StreamPart's own Velocity field (must be the built-in Velocity); SI m/s",
+    "range": "fixed range_lower_factor x |Air_Speed| to range_upper_factor x |Air_Speed| (the sim's Air_Speed global, SI), each bound rounded to the nearest whole m/s (UC27 13.9 m/s: 5-20 m/s); missing, non-vector, non-velocity or non-finite Air_Speed, or an empty range, fails",
+    "range_lower_factor": 0.35,
+    "range_upper_factor": 1.45,
+    "outside_range": "not clipped; slower flow keeps the lowest colour and faster flow the top colour",
+    "colourmap_kind": "user lookup table created in the private copy (LookupTableManager.createLookupTable, setColorMap); name, colour space and stops must read back before use",
+    "colourmap_lifetime": "STAR saves user tables in its client settings (Places.getUserDirectory()/config); job.sh sets that with -nbuserdir $SLURM_TMPDIR/result-sweep-client and the macro refuses to create the table unless netbeans.user is that directory. An existing same-named table identical to ours is replaced (replaced_stale_table), any other refuses. The table is deleted after the last image, and in a finally on failure",
+    "colour_space": "RGB",
+    "line_width_px": 4,
+    "colourmap": "Aero stills velocity blue-purple-orange",
+    "colour_stops_hex": [
+      "#0d0887",
+      "#5402a3",
+      "#8b0aa5",
+      "#b83289",
+      "#d94f5c",
+      "#e86a14"
+    ],
+    "colourmap_reason": "plasma-like sequential map, evenly spaced stops dark blue, purple, violet, pink, coral, orange with monotonic lightness (CIE L* 15 to 59), stopping before yellow; no near-white end, the lightest stop keeps 3.2:1 contrast against the white background. It may share hues with the blue-yellow-red surface pressure map; this variant accepts that"
+  },
+  "legends": {
+    "layout": "pressure above velocity, both vertical at x = legend_x with equal bar and text sizes; each box (bar, labels right, title above) must stay inside the image and clear of the car frame, the axis triad and the other legend",
+    "x": 0.87,
+    "pressure_y": 0.56,
+    "velocity_y": 0.12,
+    "height": 0.3,
+    "bar_width": 0.025,
+    "label_height": 0.018,
+    "title_height": 0.019,
+    "triad_box_x0_x1_y0_y1": [0, 0.13, 0, 0.24]
+  },
+  "max_parts": 100,
+  "preview_parts": 2,
+  "data_domain": "actual simulated half-domain, no mirroring",
+  "surface_coefficient": {
+    "preferred_scene": "Streamline_and_Surface_Pressure",
+    "preferred_displayer": "Surface Pressure",
+    "field": "built-in Pressure Coefficient: function PressureCoefficient, class PressureCoefficientFunction (never Total Pressure Coefficient or a user function)",
+    "rule": "the displayer named preferred_displayer in preferred_scene picks the car surface field: built-in Pressure keeps the Pa rules unchanged; built-in Pressure Coefficient on exactly the car surfaces makes it the only candidate and colours the car by it over range, whatever range or automatic range it was saved with; any other field or displayer type, several displayers of that name, or a coefficient displayer not on exactly the car surfaces fails; another scene's displayer is never used in its place",
+    "range": [
+      -2,
+      2
+    ],
+    "units": "dimensionless",
+    "legend_labels": 5,
+    "legend_label_format": "%.0f",
+    "legend_title": "the field's presentation name alone: STAR titles <field> (<units>) and dimensionless units have a blank name",
+    "outside_range": "clip NONE: values beyond the range take the end colours, the end labels marked as for the Pa legends",
+    "record": "render-config.json keeps the field, units dimensionless, range, saved_range, saved_auto_range, range_rule and the legend labels, format and title"
+  },
+  "full_domain": {
+    "data_domain": "actual simulated full domain, no mirroring",
+    "detection": "full only when every symmetry boundary of the fluid regions has known extents and none lies on y=0 (both y ends within tolerance_m), the car reaches at least car_side_m to each side of y=0 and the fluid extends beyond the car by more than tolerance_m on each side in y; anything else, including a failed read, keeps the historical half-domain rendering and never fails the render",
+    "tolerance_m": 0.005,
+    "car_side_m": 0.1
+  }
+}

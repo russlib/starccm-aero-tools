@@ -1,0 +1,21 @@
+# Your own setup, results and credentials
+/my-site.json
+/MY-SETUP.md
+*.sim
+*.sim~
+*.simh
+*.log
+*.mp4
+**/results/
+**/.state/
+.env
+.env.*
+*.key
+*.pem
+pod-env.sh
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+.DS_Store
+Thumbs.db

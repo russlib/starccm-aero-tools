@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "sweep_id": "bottom-stills-pressure",
+  "width": 3840,
+  "height": 2160,
+  "views": [
+    "minus-z"
+  ],
+  "body_visible": true,
+  "surface": {
+    "field": "built-in Pressure",
+    "units": "Pa",
+    "preferred_scene": "Streamline_and_Surface_Pressure",
+    "selection": "saved ScalarDisplayer of built-in Pressure on exactly the 13 car boundaries; prefer the one in preferred_scene, else all candidates must be equivalent, else fail listing them; when the preferred displayer shows the built-in Pressure Coefficient instead, coefficient applies",
+    "range": [
+      -300,
+      300
+    ],
+    "range_rule": "fixed -300 to 300 Pa (#216, as the saved UC27 surface pressure scenes)",
+    "legend_labels": 7,
+    "legend_label_format": "%.0f",
+    "coefficient": {
+      "preferred_scene": "Streamline_and_Surface_Pressure",
+      "preferred_displayer": "Surface Pressure",
+      "field": "built-in Pressure Coefficient: function PressureCoefficient, class PressureCoefficientFunction (never Total Pressure Coefficient or a user function)",
+      "rule": "the displayer named preferred_displayer in preferred_scene picks the car surface field: built-in Pressure keeps the Pa rules unchanged; built-in Pressure Coefficient on exactly the car surfaces makes it the only candidate and colours the car by it over range, whatever range or automatic range it was saved with; any other field or displayer type, several displayers of that name, or a coefficient displayer not on exactly the car surfaces fails; another scene's displayer is never used in its place",
+      "range": [
+        -2,
+        2
+      ],
+      "units": "dimensionless",
+      "legend_labels": 5,
+      "legend_label_format": "%.0f",
+      "legend_title": "the field's presentation name alone: STAR titles <field> (<units>) and dimensionless units have a blank name",
+      "outside_range": "clip NONE: values beyond the range take the end colours, the end labels marked as for the Pa legends",
+      "record": "render-config.json keeps the field, units dimensionless, range, saved_range, saved_auto_range, range_rule and the legend labels, format and title"
+    }
+  },
+  "camera_framing": {
+    "view": "minus-z",
+    "direction_to_camera_xyz": [
+      0,
+      0,
+      -1
+    ],
+    "up_xyz": [
+      0,
+      -1,
+      0
+    ],
+    "projection": "parallel",
+    "screen": "+X right (nose right, as the side and top streamline views), -Y up",
+    "fit": "shown car bounds (the raw car bounds, mirrored across y=0 for a half-car model; no padding) projected on the view's screen axes fill frame_x or frame_y, whichever binds first, centred in that frame; parallel scale is half the visible height",
+    "frame_x": [
+      0.02,
+      0.98
+    ],
+    "frame_y": [
+      0.25,
+      0.98
+    ]
+  },
+  "legend": {
+    "layout": "one horizontal legend centred under the car; its estimated box (bar, labels, title) must stay inside the image, clear of the car frame and the axis triad, and below y gate_band_top so the blank-render gate never samples it",
+    "x": 0.3,
+    "y": 0.05,
+    "length": 0.4,
+    "thickness": 0.025,
+    "label_height": 0.018,
+    "title_height": 0.019,
+    "label_room": 0.03,
+    "text_rgb": [
+      0.12,
+      0.15,
+      0.18
+    ],
+    "gate_band_top": 0.14,
+    "triad_box_x0_x1_y0_y1": [
+      0,
+      0.13,
+      0,
+      0.24
+    ]
+  },
+  "car_boundaries": "exactly the 13 UC27 car boundaries, gathered across every region and all owned by one car region, as streamline-stills",
+  "read_only": "saved scenes, displayers, parts, regions, reports and physics unchanged; a new private scene and displayer only",
+  "image": "stills/bottom-minus-z.png",
+  "mirror": {
+    "rule": "raw car bounds touching y=0 from one side (within tolerance_m) are a half-car model: the car displayer shows the simulated half and its mirror image across y=0 and the camera fits y from -max|y| to +max|y|; a car spanning y=0 is whole and is not mirrored; a car clear of y=0 fails before any image",
+    "tolerance_m": 0.005,
+    "transform": "the solver's SymmetricRepeat of the one car-region symmetry boundary lying on y=0 (bounds within tolerance_m of y=0); with none, a new private GraphicsSymmetricRepeat, plane a,b,c,d = plane_abcd, mode REPEAT; several y=0 symmetry repeats fail; saved transforms unchanged",
+    "plane_abcd": [
+      0,
+      1,
+      0,
+      0
+    ]
+  },
+  "data_domain": "simulated half-domain shown as the full car, mirrored across the y=0 symmetry plane"
+}

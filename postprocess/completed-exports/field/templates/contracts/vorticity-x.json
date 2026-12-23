@@ -1,0 +1,72 @@
+{
+  "axis": "X",
+  "axis_index": 0,
+  "saved_displayer": "X Vorticity",
+  "saved_input": "X Normal Velocity Plane",
+  "saved_input_names": [
+    "X Normal Velocity Plane",
+    "X Normal Plane"
+  ],
+  "quantity": "Vorticity[i]",
+  "field_class_simple_name": "VectorComponentFieldFunction",
+  "units": "s^-1",
+  "range": null,
+  "range_basis": "fixed saved scalar range captured at preview; no auto-ranging per frame",
+  "screen_right": "+Y",
+  "screen_up": "+Z",
+  "camera_from_axis": "+X",
+  "component_index": 0,
+  "component_frame": "Laboratory; exact built-in VorticityVectorFunction, root component0 object identity, installed SDK default-component contract",
+  "schema": 1,
+  "sweep_id": "vorticity-x",
+  "scene": "Total Pressure Coefficient",
+  "width": 3840,
+  "height": 2160,
+  "frames": 210,
+  "fps": 30,
+  "seconds": 7,
+  "sweep_direction": "upper coordinate to lower coordinate",
+  "sweep_basis": "new linear physical-extent convention; not saved animation replay",
+  "body_visible": false,
+  "data_domain": "actual simulated half-domain, no mirroring",
+  "region": "the region owning the car boundaries, any name; the section plane cuts every fluid region (main and porous)",
+  "representation": "Volume Mesh",
+  "car_boundary_count": 13,
+  "root_presentation": "Vorticity",
+  "root_identity": "exact installed built-in class/function and manager object; saved scalar equals root.getComponentFunction(0)",
+  "root_function": "VorticityVector",
+  "root_class": "star.flow.VorticityVectorFunction",
+  "full_domain": {
+    "data_domain": "actual simulated full domain, no mirroring",
+    "detection": "full only when every symmetry boundary of the fluid regions has known extents and none lies on y=0 (both y ends within tolerance_m), the car reaches at least car_side_m to each side of y=0 and the fluid extends beyond the car by more than tolerance_m on each side in y; anything else, including a failed read, keeps the historical half-domain rendering and never fails the render",
+    "tolerance_m": 0.005,
+    "car_side_m": 0.1,
+    "frame_data_domain": "actual simulated full domain",
+    "legend_y": 0.24,
+    "label_band_top": 0.14,
+    "frame_margin": 0.02,
+    "legend_gap": 0.02,
+    "reserved_x0_x1_y0_y1": {
+      "axis_triad": [
+        0,
+        0.13,
+        0,
+        0.24
+      ],
+      "caption": [
+        0,
+        0.92,
+        0,
+        0.08
+      ],
+      "watermark": [
+        0,
+        0.245,
+        0.93,
+        1
+      ]
+    },
+    "layout_rule": "the section (the crop box on screen) is fitted at its own aspect ratio into the largest free window of the frame: inside frame_margin, clear of the reserved caption (two lines, the second with the longest plausible attitude text), axis triad and watermark areas by frame_margin, and leaving room on its right for legend_gap and the legend with its title and labels; section and legend are centred across the window and the section in its height; the parallel scale and focal point follow from that section",
+    "legend_rule": "the legend bar starts legend_gap plus the estimated title overhang to the right of the section, at y legend_y; its bar, labels and title boxes must stay in the image, clear of the section and the reserved areas and above label_band_top, or the job fails before any frame"
+  }
+}

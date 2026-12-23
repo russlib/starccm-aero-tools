@@ -1,0 +1,126 @@
+{
+  "schema": 1,
+  "sweep_id": "bottom-stills-rear-wing-wall-shear-stress",
+  "width": 3840,
+  "height": 2160,
+  "views": [
+    "minus-z"
+  ],
+  "body_visible": true,
+  "surface": {
+    "field": "the solver's built-in Wall Shear Stress vector, looked up by its internal function name WallShearStress (never a user field function) and matched as that same object, never by presentation name; the still draws that vector itself on a new vector displayer, whatever the saved source",
+    "units": "dimensionless",
+    "preferred_scene": "Wall Shear Stress",
+    "selection": "saved ScalarDisplayer of the built-in vector's magnitude, or saved VectorDisplayer of the built-in vector however coloured (the UC27 Wall Shear Stress scene is one), whose inputs include all 13 car boundaries; prefer the one in preferred_scene, else all candidates must be equivalent, else fail listing them; none fails before any image; it gives the colour map and LIC settings only, never the colouring or range; among several, the one the earlier rule chose (a scalar of the magnitude, or a vector coloured by its own magnitude) wins, else they must agree on colour map, reversal and LIC settings",
+    "shown_as": "Line Integral Convolution (LIC) streaks of the built-in vector on the car surface, coloured by skin_friction's field (VectorColorMode.SCALAR) over range with the saved colour map (#227); STAR batch refusing LIC fails",
+    "skin_friction": {
+      "field": "built-in Skin Friction Coefficient: function SkinFrictionCoefficient, class SkinFrictionCoefficientFunction (never a user function); none fails",
+      "definition": "Cf = |tau_w| / (0.5 rho U^2)",
+      "legend_title": "Skin Friction Coefficient (the field's presentation name, set to it on the private copy if renamed; dimensionless, so no units)",
+      "reference_velocity": "|Air_Speed|, the sim's global vector parameter in SI; a missing, non-vector, non-velocity, non-finite or zero Air_Speed fails this target only, before any image",
+      "reference_density": "the density the solver used: the constant-density material's own value, which Density on all car surfaces (also for the rear wing stills) must match; otherwise the area average of Density on the car surfaces; the Density reports are set to kg/m^3 and read in SI; never the saved Pressure Coefficient reference",
+      "density_warning": "a saved built-in Pressure Coefficient reference density more than density_tolerance (relative) from the fluid density is recorded with a warning in render-config.json",
+      "density_tolerance": 0.005,
+      "set_on": "the private copy only, never saved",
+      "drawn_record": "after the print the displayer's colouring field, colour mode, units, range, clip, legend labels, format and title and both references are read back, must match this contract and the references set, and are written as the stills manifest image's colour beside its SHA-256; operator acceptance and publication reject a missing record or reference, or any disagreement with render-config",
+      "vector_range_pa": [
+        0,
+        2
+      ],
+      "vector_range_rule": "the LIC vector's own range is not shown (the colours are Cf); fixed so it never depends on the saved scene",
+      "record": "render-config.json keeps quantity, field, units dimensionless, range, range_rule, skin_friction (reference velocity and density with their sources, dynamic pressure, the saved references, the saved Pressure Coefficient reference density, warnings) and warnings"
+    },
+    "lic": "when the selected saved displayer is a LIC vector displayer, copy its three visual LIC settings, intensity, noise frequency and line length (wss_display_mode_source saved), capping a saved intensity above lic_intensity_max at lic_intensity_max so the surface colour does not fade; otherwise set LIC explicitly with intensity lic_intensity_explicit and STAR's own noise frequency and line length (explicit); intensity must lie strictly between 0 (no streaks) and 1 (grey LIC only), noise frequency and line length within STAR's [0, 1] bounds; with no preferred_scene candidate, candidates must also agree on display mode and every stored LIC setting; render-config.json records wss_display_mode, wss_display_mode_source, wss_lic (applied and saved intensity, noise frequency, line length, the deprecated AppendData flag) and wss_projection (the new displayer's default); the display mode property re-read after the print must still be LIC and is written to display-mode-after-print.json; only the preview image shows the streaks were drawn",
+    "lic_intensity_explicit": 0.5,
+    "lic_intensity_max": 0.5,
+    "range": [
+      0,
+      0.015
+    ],
+    "range_rule": "fixed 0 to 0.015 Skin Friction Coefficient whatever the saved range or colouring (the team, 2026-11-27)",
+    "legend_labels": 4,
+    "legend_label_format": "%-6.3g"
+  },
+  "camera_framing": {
+    "view": "minus-z",
+    "direction_to_camera_xyz": [
+      0,
+      0,
+      -1
+    ],
+    "up_xyz": [
+      0,
+      -1,
+      0
+    ],
+    "projection": "parallel",
+    "screen": "+X right (nose right, as the side and top streamline views), -Y up",
+    "fit": "shown rear wing bounds (the raw rear wing bounds, mirrored across y=0 exactly when the car is; no padding) projected on the view's screen axes fill frame_x or frame_y, whichever binds first, centred in that frame; parallel scale is half the visible height",
+    "frame_x": [
+      0.1,
+      0.9
+    ],
+    "frame_y": [
+      0.25,
+      0.95
+    ]
+  },
+  "shown_parts": {
+    "boundaries": [
+      "Rear Wing"
+    ],
+    "shown": "the rear wing's elements and endplates: the car region's Rear Wing boundary",
+    "hidden": "every other car part, the wing mountings and swan necks included",
+    "source": "the saved displayer, field, range, colour map, legend and LIC are chosen on the whole car exactly as for the full-car still, so the two compare directly",
+    "missing": "no Rear Wing boundary in the car region, unavailable bounds, or bounds that are not a plausible wing (an extent under min_extent_m or over max_extent_m, or outside the car bounds) fail before any image with a reason starting 'No identifiable rear wing'; the run's other media are separate targets and unaffected",
+    "min_extent_m": 0.02,
+    "max_extent_m": 3
+  },
+  "lighting": {
+    "order": [
+      "ambient",
+      "diffuse",
+      "specular",
+      "specular power"
+    ],
+    "specular": 0,
+    "rule": "the new displayer's own lighting with only its specular term set to specular, read back before any image; render-config.json records lighting_default and lighting"
+  },
+  "legend": {
+    "layout": "one horizontal legend centred under the car; its estimated box (bar, labels, title) must stay inside the image, clear of the car frame and the axis triad, and below y gate_band_top so the blank-render gate never samples it",
+    "x": 0.3,
+    "y": 0.05,
+    "length": 0.4,
+    "thickness": 0.025,
+    "label_height": 0.018,
+    "title_height": 0.019,
+    "label_room": 0.03,
+    "text_rgb": [
+      0.12,
+      0.15,
+      0.18
+    ],
+    "gate_band_top": 0.14,
+    "triad_box_x0_x1_y0_y1": [
+      0,
+      0.13,
+      0,
+      0.24
+    ]
+  },
+  "car_boundaries": "exactly the 13 UC27 car boundaries, gathered across every region and all owned by one car region, as streamline-stills",
+  "read_only": "saved scenes, displayers, parts, regions, reports and physics unchanged; a new private scene and displayer only",
+  "image": "stills/bottom-minus-z.png",
+  "mirror": {
+    "rule": "raw car bounds touching y=0 from one side (within tolerance_m) are a half-car model: the car displayer shows the simulated half and its mirror image across y=0 and the camera fits y from -max|y| to +max|y|; a car spanning y=0 is whole and is not mirrored; a car clear of y=0 fails before any image",
+    "tolerance_m": 0.005,
+    "transform": "the solver's SymmetricRepeat of the one car-region symmetry boundary lying on y=0 (bounds within tolerance_m of y=0); with none, a new private GraphicsSymmetricRepeat, plane a,b,c,d = plane_abcd, mode REPEAT; several y=0 symmetry repeats fail; saved transforms unchanged",
+    "plane_abcd": [
+      0,
+      1,
+      0,
+      0
+    ]
+  },
+  "data_domain": "simulated half-domain shown as the full car, mirrored across the y=0 symmetry plane"
+}

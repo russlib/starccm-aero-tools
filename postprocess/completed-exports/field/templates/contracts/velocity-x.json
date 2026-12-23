@@ -1,0 +1,108 @@
+{
+  "axis": "X",
+  "axis_index": 0,
+  "saved_displayer": "X Plane",
+  "saved_input": "X Normal Velocity Plane",
+  "saved_input_names": [
+    "X Normal Velocity Plane",
+    "X Normal Plane"
+  ],
+  "quantity": "Velocity magnitude",
+  "field_class_simple_name": "VectorMagnitudeFieldFunction",
+  "units": "m/s",
+  "range": null,
+  "range_basis": "the saved displayer's range side by side, an automatic side 0 or 2 x |Air_Speed| (velocity_look range_rule); render-config.json range is the range used; built-in Velocity magnitude in SI",
+  "screen_right": "+Y",
+  "screen_up": "+Z",
+  "camera_from_axis": "+X",
+  "schema": 1,
+  "sweep_id": "velocity-x",
+  "scene": "Total Pressure Coefficient",
+  "width": 3840,
+  "height": 2160,
+  "frames": 210,
+  "fps": 30,
+  "seconds": 7,
+  "sweep_direction": "upper coordinate to lower coordinate",
+  "sweep_basis": "new linear physical-extent convention; not saved animation replay",
+  "body_visible": false,
+  "data_domain": "actual simulated half-domain, no mirroring",
+  "region": "the region owning the car boundaries, any name; the section plane cuts every fluid region (main and porous)",
+  "representation": "Volume Mesh",
+  "car_boundary_count": 13,
+  "axis_clip_policy": "intersect padded car axis with the fluid section regions' volume; inset clamped boundaries",
+  "axis_boundary_inset_m": 0.0001,
+  "legend_position": [
+    0.64,
+    0.24
+  ],
+  "velocity_root": "Velocity",
+  "velocity_look": {
+    "scene": "Velocity Planes and Surface Pressure",
+    "scene_rule": "the exact name, else the one scene differing only in case or underscores; read only, never drawn",
+    "displayer_rule": "among the saved vector displayers of the built-in Velocity with a plane section normal to the sweep axis: the one named <axis> Normal ... Plane, else the only one; a saved scene is not swept, so its settings go on a new private vector displayer on the swept plane",
+    "shown_as": "Line Integral Convolution (LIC) streaks of the built-in Velocity (following the copied projection), coloured by the Velocity magnitude scalar (colour_mode), so the colour is the full magnitude whatever that projection is",
+    "colour_mode": "SCALAR",
+    "copied": [
+      "LIC intensity",
+      "LIC noise frequency",
+      "LIC line length",
+      "projection",
+      "colour map",
+      "number of colours"
+    ],
+    "colourmap": "blue-yellow-red",
+    "colourmap_rule": "the saved displayer's table when it has this name, else STAR's predefined table of this name; never reversed",
+    "range_rule": "side by side from the range of the quantity that colours the saved displayer (its vector magnitude when coloured by its vector, its colouring scalar when that is the built-in Velocity magnitude): only fixed endpoints are read, each in SI (a typed number in any units or an expression such as 2 x Air_Speed alike); a fixed side keeps its saved value, an automatic side takes 0 (min) or range_fallback_air_speed_factor x |Air_Speed| (max; the sim's Air_Speed global, SI, rounded to the nearest whole m/s); a fixed endpoint that is negative, not finite or unreadable, a result that is not increasing, a wholly automatic range, or a displayer missing or coloured by anything else takes 0 to that max; render-config.json velocity_look records range (the range used), range_source (saved, saved-min, saved-max or fallback), saved_range, saved_range_auto, air_speed_si_m_s (null when Air_Speed is missing or not finite, the reason in air_speed_problem; only a range that needs the fallback max then fails) and fallback_max_m_s, and the encoder rederives the range from them; beyond the range values take the end colours",
+    "range_fallback_air_speed_factor": 2,
+    "legend_label_rule": "labels evenly spaced from min to max at %.<d>f, d at most the fewest decimals that keep six labels distinct; the first d from 0 and count of 6, 5, 4 or 3 whose min and step are whole at d decimals (round steps), else six labels at the fewest decimals (0-61.1: 0, 12, 24, 37, 49, 61); render-config.json velocity_look records legend_labels, legend_label_format and legend_label_texts, and the full-domain legend check uses the longest label's width",
+    "fallback": "a missing scene or displayer, or saved settings that are not usable, fall back to the explicit values so an older sim still renders this look; render-config.json velocity_look records path saved-scene, saved-scene-partial or explicit, every reason and the source of each setting",
+    "failure": "STAR batch refusing LIC, or no table of colourmap's name, fails before any frame; velocity_look records why",
+    "lic_intensity_explicit": 0.5,
+    "lic_intensity_rule": "a usable saved intensity is applied unchanged and recorded",
+    "unchanged": "the car stays hidden; camera, framing, frames, image size and legend position are the sweep's own",
+    "frame_budget": {
+      "early_check_frames": 10,
+      "early_speedup": 6,
+      "first_check_frames": 45,
+      "window_frames": 31,
+      "speedup": 3,
+      "sustained_checks": 45,
+      "margin_seconds": 150,
+      "rule": "timed from the end of the first frame, against the time left before the job end minus margin_seconds; a render stops from early_check_frames on if the frames left, at early_speedup times the fastest frame so far, cannot fit, or from first_check_frames on if for sustained_checks checks in a row they cannot fit at speedup times the median of the last window_frames; the reason goes to frame-budget-stop.json"
+    }
+  },
+  "full_domain": {
+    "data_domain": "actual simulated full domain, no mirroring",
+    "detection": "full only when every symmetry boundary of the fluid regions has known extents and none lies on y=0 (both y ends within tolerance_m), the car reaches at least car_side_m to each side of y=0 and the fluid extends beyond the car by more than tolerance_m on each side in y; anything else, including a failed read, keeps the historical half-domain rendering and never fails the render",
+    "tolerance_m": 0.005,
+    "car_side_m": 0.1,
+    "frame_data_domain": "actual simulated full domain",
+    "legend_y": 0.24,
+    "label_band_top": 0.14,
+    "frame_margin": 0.02,
+    "legend_gap": 0.02,
+    "reserved_x0_x1_y0_y1": {
+      "axis_triad": [
+        0,
+        0.13,
+        0,
+        0.24
+      ],
+      "caption": [
+        0,
+        0.92,
+        0,
+        0.08
+      ],
+      "watermark": [
+        0,
+        0.245,
+        0.93,
+        1
+      ]
+    },
+    "layout_rule": "the section (the crop box on screen) is fitted at its own aspect ratio into the largest free window of the frame: inside frame_margin, clear of the reserved caption (two lines, the second with the longest plausible attitude text), axis triad and watermark areas by frame_margin, and leaving room on its right for legend_gap and the legend with its title and labels; section and legend are centred across the window and the section in its height; the parallel scale and focal point follow from that section",
+    "legend_rule": "the legend bar starts legend_gap plus the estimated title overhang to the right of the section, at y legend_y; its bar, labels and title boxes must stay in the image, clear of the section and the reserved areas and above label_band_top, or the job fails before any frame"
+  }
+}

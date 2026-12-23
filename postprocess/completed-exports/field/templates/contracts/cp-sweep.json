@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "sweep_id": "cp-sweep",
+  "kind": "Cp vs x at every y station of the saved Cp plot",
+  "plot": {
+    "selection": "the one saved XY plot whose data sets are each one plane section in Laboratory coordinates with its normal along y, all saved at one y, with at least one Pressure Coefficient (function PressureCoefficient) series; when several qualify, the only one whose title or name contains Cp, else skipped listing them",
+    "series": "every data set of that plot in its saved order: series name, section, the section's input parts, y-axis field function (and definition for a user function), x direction and saved symbol colour",
+    "skip": "no qualifying plot, or several without one titled Cp, completes with status skipped and its reason; nothing is retried and no other target is affected"
+  },
+  "stations": {
+    "dy_m": 0.01,
+    "edge_inset_m": 0.0005,
+    "extent": "Min/Max reports of Laboratory Position[1] over the sections' input parts: both sides of the car for a full domain, the modelled side for a half car",
+    "rule": "every multiple of dy_m strictly inside the extent by edge_inset_m, plus the saved plane y and Cp_Plot_Y when present",
+    "max_stations": 400,
+    "preview": "first, saved-plane and last stations only"
+  },
+  "parameter": {
+    "name": "Cp_Plot_Y",
+    "rule": "a finite scalar global parameter of this name (SI metres) is where the page starts; absent, the saved plane y"
+  },
+  "sweep": "all of the plot's plane sections move to each station together (origin y only), the plot is exported as CSV and parsed; the private copy is never saved",
+  "csv": "STAR pads a shorter data set by repeating its last point and writes null for an empty set; both are removed and the counts recorded",
+  "quant": {
+    "x_m": 0.0001,
+    "value": 0.001,
+    "dtype": "int16le-interleaved",
+    "overflow": "a value outside int16 at this step fails the job, never clips"
+  },
+  "outputs": {
+    "stations": "cp-sweep-stations.json",
+    "reference": "cp-sweep-reference.csv",
+    "manifest": "cp-sweep-manifest.json"
+  },
+  "reference_check": "the website build decodes the saved-plane station and compares it point by point, in STAR order, with STAR's own export of the plot as saved; max |dCp| above 0.02 or a different point count refuses publication",
+  "read_only": "saved plots, sections, parts, regions and physics unchanged in the saved file; plane origins move on the private copy only, and two temporary Min/Max reports are removed",
+  "data_domain": "actual simulated domain, no mirroring: both sides of the car for a full domain, the modelled side for a half car"
+}

@@ -1,0 +1,12 @@
+{
+  "comment": "The skin friction coefficient wall shear still contract values (the team, 2026-11-27). One definition: the publisher reads this file; postprocess/completed-exports/field/test_requested_renders.py asserts builder.py (the contract the operator checks) and the WSS_CF_* constants in ExportResultSweep4K.java equal it.",
+  "quantity": "skin friction coefficient",
+  "field": "Skin Friction Coefficient",
+  "field_function": "SkinFrictionCoefficient",
+  "units": "dimensionless",
+  "colour_mode": "SCALAR",
+  "range": [0, 0.015],
+  "legend_labels": 4,
+  "legend_label_format": "%-6.3g",
+  "legend_title": "Skin Friction Coefficient"
+}

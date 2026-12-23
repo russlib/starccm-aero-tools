@@ -1,0 +1,97 @@
+{
+  "axis": "Y",
+  "axis_index": 1,
+  "saved_displayer": "Y Plane",
+  "saved_input": "Y Normal Plane",
+  "quantity": "Total Pressure Coefficient",
+  "field_class_simple_name": "TotalPressureCoefficientFunction",
+  "units": "dimensionless",
+  "range": [
+    -1,
+    1
+  ],
+  "range_basis": "explicit fixed visualization choice; saved field references unchanged",
+  "screen_right": "+X",
+  "screen_up": "+Z",
+  "camera_from_axis": "-Y",
+  "schema": 1,
+  "sweep_id": "pressure-y",
+  "scene": "Total Pressure Coefficient",
+  "width": 3840,
+  "height": 2160,
+  "frames": 210,
+  "fps": 30,
+  "seconds": 7,
+  "sweep_direction": "upper coordinate to lower coordinate",
+  "sweep_basis": "new linear physical-extent convention; not saved animation replay",
+  "body_visible": false,
+  "data_domain": "actual simulated half-domain, no mirroring",
+  "region": "the region owning the car boundaries, any name; the section plane cuts every fluid region (main and porous)",
+  "representation": "Volume Mesh",
+  "car_boundary_count": 13,
+  "axis_clip_policy": "intersect padded car axis with the fluid section regions' volume; inset clamped boundaries",
+  "axis_boundary_inset_m": 0.0001,
+  "legend_position": [
+    0.85,
+    0.24
+  ],
+  "lic_displayer": "Y Plane WITH LIC",
+  "lic_look": {
+    "scene": "Total Pressure Coefficient",
+    "rule": "when scene holds a displayer named lic_displayer the sweep draws its look on a new vector displayer on the swept plane; without it the scalar plane of saved_displayer is drawn exactly as before; several displayers of that name, or one that is not a vector displayer, fail",
+    "shown_as": "Line Integral Convolution streaks of the built-in Velocity, coloured (SCALAR) by the scalar plane's own Total Pressure Coefficient field",
+    "requires": "LIC display mode, SCALAR colour mode, the built-in Velocity, the scalar plane's Total Pressure Coefficient field in dimensionless units, a fixed (never automatic), finite, increasing colour range that agrees with the saved minimum and maximum, usable LIC settings, a finite increasing vector range and one saved plane passing saved_input_names; anything else fails before any frame and render-config.json pressure_look records why",
+    "copied": [
+      "colour range",
+      "colour map",
+      "colour map reverse",
+      "number of colours",
+      "LIC intensity",
+      "LIC noise frequency",
+      "LIC line length",
+      "projection",
+      "vector units",
+      "vector clip",
+      "vector range",
+      "vector automatic range mode"
+    ],
+    "outside_range": "clip NONE: colours beyond the range take the end colours",
+    "legend_labels": 5,
+    "legend_label_format": "%.2f",
+    "unchanged": "the car stays hidden; legend position and size, camera, framing, frames and image size are the pressure sweep's own",
+    "record": "render-config.json pressure_look: look lic (path saved-scene, every copied value) or scalar (path scalar-plane); a LIC sweep re-reads its display and colour mode after the first frame into display-mode-after-print.json instead of the Smooth Filled check"
+  },
+  "full_domain": {
+    "data_domain": "actual simulated full domain, no mirroring",
+    "detection": "full only when every symmetry boundary of the fluid regions has known extents and none lies on y=0 (both y ends within tolerance_m), the car reaches at least car_side_m to each side of y=0 and the fluid extends beyond the car by more than tolerance_m on each side in y; anything else, including a failed read, keeps the historical half-domain rendering and never fails the render",
+    "tolerance_m": 0.005,
+    "car_side_m": 0.1,
+    "frame_data_domain": "actual simulated full domain",
+    "legend_y": 0.24,
+    "label_band_top": 0.14,
+    "frame_margin": 0.02,
+    "legend_gap": 0.02,
+    "reserved_x0_x1_y0_y1": {
+      "axis_triad": [
+        0,
+        0.13,
+        0,
+        0.24
+      ],
+      "caption": [
+        0,
+        0.92,
+        0,
+        0.08
+      ],
+      "watermark": [
+        0,
+        0.245,
+        0.93,
+        1
+      ]
+    },
+    "layout_rule": "the section (the crop box on screen) is fitted at its own aspect ratio into the largest free window of the frame: inside frame_margin, clear of the reserved caption (two lines, the second with the longest plausible attitude text), axis triad and watermark areas by frame_margin, and leaving room on its right for legend_gap and the legend with its title and labels; section and legend are centred across the window and the section in its height; the parallel scale and focal point follow from that section",
+    "legend_rule": "the legend bar starts legend_gap plus the estimated title overhang to the right of the section, at y legend_y; its bar, labels and title boxes must stay in the image, clear of the section and the reserved areas and above label_band_top, or the job fails before any frame"
+  }
+}

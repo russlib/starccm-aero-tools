@@ -1,0 +1,117 @@
+{
+  "schema": 1,
+  "sweep_id": "radiator-stills-upstream-pressure",
+  "width": 3840,
+  "height": 2160,
+  "views": [
+    "upstream"
+  ],
+  "body_visible": true,
+  "surface": {
+    "field": "built-in Pressure Coefficient: the field of the saved Surface Pressure displayer in Streamline_and_Surface_Pressure",
+    "source": "the displayer named preferred_displayer in preferred_scene picks the car surface field: built-in Pressure keeps the Pa rules unchanged; built-in Pressure Coefficient on exactly the car surfaces makes it the only candidate and colours the car by it over range, whatever range or automatic range it was saved with; any other field or displayer type, several displayers of that name, or a coefficient displayer not on exactly the car surfaces fails; another scene's displayer is never used in its place",
+    "requires": "the saved displayer must show the built-in Pressure Coefficient on exactly the car surfaces (dimensionless, unit conversion 1); a saved Pressure in Pa, or no such displayer, fails this target only",
+    "copied": [
+      "colour map",
+      "colour map reverse",
+      "fill"
+    ],
+    "range": [
+      -1,
+      1
+    ],
+    "range_rule": "fixed -1 to 1 Pressure Coefficient on every run (the team, 2026-12-02)",
+    "units": "dimensionless",
+    "outside_range": "clip NONE: values beyond the range take the end colours, the end labels marked",
+    "legend_labels": 11,
+    "legend_label_format": "%.1f"
+  },
+  "face": {
+    "region": "every region whose name contains region_word (any case): a full-domain car has a left and a right one",
+    "region_word": "radiator",
+    "report": "Radiator Upstream Mass Flow",
+    "boundary_word": "upstream",
+    "candidates": "the parts of the saved report named report (exact name) that have faces, read first; only when none of their faces passes, every boundary of every radiator region whose name contains boundary_word (any case). A part needs bounds, a plausible size, a Pressure Coefficient that varies over it (a region interface or zero-area wall reads one constant value) and a radiator region it belongs to (core_region)",
+    "report_parts_without_faces": "a part the report selects for which STAR has no bounds on the volume mesh has zero faces: it is no face from the report (recorded in render-config.json radiator report_parts_without_faces), not a failed read; a part that exists but cannot be read fails the job",
+    "face_table": "STAR's face table of the part: X, Y, Z, the field, the three Area components and the three Velocity components, found by name, all required. Every row must have every column and every one of those values finite, or the job fails; only blank lines are ignored. A face weighs its area |Area|",
+    "area_required": "the Area field function is required (statistics, the plane and the flow check are weighted by face area); without it the job fails",
+    "split": "a part's faces are one face, or a left (centroid y < 0) and a right (centroid y > 0) face: split only when its face centroids lie on both sides of y = 0 and b - a is more than split_band times the part's y extent (its bounds), where a is the largest y the left faces reach and b the smallest y the right faces reach, from STAR's bounds of each side (the faces' own extents; a threshold of the part on Position[1] at 0). Nothing else ever splits a part, so the answer does not depend on the cells",
+    "split_band": 0.1,
+    "plausible_size": "largest extent min_span_m to max_span_m, second at least min_width_m; each face (each side of a split part) needs at least min_faces faces",
+    "min_span_m": 0.03,
+    "max_span_m": 1.5,
+    "min_width_m": 0.02,
+    "min_faces": 20,
+    "plane": "the smallest principal axis of the area-weighted face centres in closed form, whenever the centres span a plane (the middle eigenvalue of their covariance above the smallest by more than 1e-6 of the largest). Only when they do not (on a line or at one point), the area-weighted mean of the face normals (the sum of the face area vectors); when that is zero too, the job fails. Either is oriented by upstream_check, and neither depends on a starting vector",
+    "core_region": "the radiator region the face belongs to. The boundary is the candidate itself when it is a region boundary, or the boundary STAR assigns it to when it is a part surface (the saved report selects a part surface on the UC27 runs). The region is that boundary's own region when that is a radiator region, else the one radiator region the boundary's interfaces reach. Any other part, a part surface assigned to no boundary, or interfaces reaching no radiator region or more than one, fails the job; never chosen by distance",
+    "upstream_check": "from the solution, not the name: with the face normal pointed into the bounds centre of core_region (which must lie more than core_side_m off the face plane), the face-area-weighted normal velocity must be at least min_through_flow of the area-weighted speed, so flow enters the radiator core through the face; a face the flow leaves the core through (a downstream face a stale report selects) or runs along fails",
+    "core_side_m": 0.001,
+    "min_through_flow": 0.1,
+    "choice": "of the faces that pass, the one whose centroid has the most negative y (the side a half-car run has); render-config.json radiator records the chosen face and whether another exists",
+    "drawn": "only the chosen face is drawn: the whole part when it was not split, else its faces on the chosen side of y = 0 (a threshold of the part on Position[1]). The area of STAR's face table of what is drawn must equal the chosen face's area within drawn_area_tolerance (relative), or the job fails",
+    "drawn_area_tolerance": 0.01,
+    "skip": "no radiator face found",
+    "skip_rule": "only an affirmative absence ends the job with no image and a source-bound skip result (render-config.json result and radiator, a stills manifest with no images and skip): no region named like region_word and no saved report part with faces, or no candidate at all (no report part with faces and no boundary named like boundary_word in any radiator region). A failed read, report parts with faces but no radiator region to check them against, or candidates none of which passes fail the job instead (retryable, no skip); no coordinates are hard-coded"
+  },
+  "camera_framing": {
+    "view": "upstream",
+    "projection": "parallel",
+    "direction": "square-on to the face plane from the side the flow comes from: against the face normal into the radiator core, as face upstream_check found it",
+    "up": "+Z projected onto the face plane (+X when the face is within about 18 degrees of horizontal)",
+    "fit": "the face centres projected on the view's screen axes fill frame_x or frame_y, whichever binds first, centred in that frame; parallel scale is half the visible height",
+    "frame_x": [
+      0.06,
+      0.8
+    ],
+    "frame_y": [
+      0.08,
+      0.9
+    ],
+    "eye_distance_m": 1.0
+  },
+  "legend": {
+    "layout": "one vertical legend right of the face: bar at x, y with height and width, labels right of it, title above; its estimated box must stay inside the image, clear of the face as framed and of the axis triad",
+    "x": 0.85,
+    "y": 0.15,
+    "height": 0.66,
+    "width": 0.022,
+    "label_height": 0.022,
+    "title_height": 0.022,
+    "text_rgb": [
+      0.12,
+      0.15,
+      0.18
+    ],
+    "triad_box_x0_x1_y0_y1": [
+      0,
+      0.13,
+      0,
+      0.24
+    ]
+  },
+  "context": {
+    "walls": "every wall boundary of every region that is not a region interface, not ground, symmetry or tunnel (NON_CAR_NAMES) and not one of the face parts",
+    "cut": "a private threshold part of the walls on the signed distance from the face plane (positive towards the camera) from -depth_m to front_m, so nothing in or in front of the face plane hides it",
+    "depth_m": 0.5,
+    "front_m": -0.002,
+    "colour_rgb": [
+      0.8,
+      0.8,
+      0.8
+    ],
+    "displayer": "new PartDisplayer, surface only, no outline or mesh"
+  },
+  "lighting": {
+    "order": [
+      "ambient",
+      "diffuse",
+      "specular",
+      "specular power"
+    ],
+    "specular": 0,
+    "rule": "the new displayer's own lighting with only its specular term set to specular, read back before any image; render-config.json records lighting_default and lighting",
+    "applies_to": "the new face displayer only; the grey context keeps STAR's default"
+  },
+  "image": "stills/radiator-upstream.png",
+  "data_domain": "actual simulated domain, no mirroring"
+}

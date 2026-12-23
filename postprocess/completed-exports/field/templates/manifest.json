@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "status": "prepared; no preview or full render launched",
+  "expected_source": {
+    "path": "@@SOURCE_PATH@@",
+    "job": "@@SOURCE_JOB@@",
+    "iteration": @@SOURCE_ITERATION@@,
+    "cells": @@SOURCE_CELLS@@,
+    "bytes": @@SOURCE_BYTES@@,
+    "sha256": "@@SOURCE_SHA256@@"
+  },
+  "targets": [
+    "@@TARGET@@"
+  ],
+  "preview_indices": [
+    0,
+    112,
+    225,
+    337,
+    449
+  ],
+  "resources": {
+    "nodes": 1,
+    "allocated_cpus": @@ALLOCATED_CPUS@@,
+    "memory_GiB": @@MEMORY_GIB@@,
+    "mpi_ranks": @@MPI_RANKS@@,
+    "render_threads": 16,
+    "helper_reserve": 8,
+    "gpu": false,
+    "memory_guard_GiB": @@MEMORY_GUARD_GIB@@,
+    "runner_deadline_seconds": @@RUNNER_DEADLINE@@,
+    "time_limit_minutes": @@TIME_LIMIT_MINUTES@@,
+    "core_hour_cap": @@CORE_HOUR_CAP@@,
+    "memory_scope": "job cgroup including cached memory",
+    "unavailable_telemetry": "fail closed before start, during execution, and final sample; no inferred zero"
+  },
+  "approval": "independent target preview config+SHA; separate full render allocation only after parent visual review"
+}

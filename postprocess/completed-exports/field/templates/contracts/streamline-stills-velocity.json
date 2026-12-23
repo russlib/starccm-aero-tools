@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "sweep_id": "streamline-stills-velocity",
+  "width": 3840,
+  "height": 2160,
+  "views": [
+    "plus-x",
+    "minus-y",
+    "plus-z",
+    "isometric"
+  ],
+  "body_visible": true,
+  "car_surface": {
+    "mode": "CONSTANT",
+    "colour_rgb": [0.78, 0.78, 0.78],
+    "legend": false,
+    "displayer": "new PartDisplayer, surface only, no outline or mesh, exactly the 13 car boundaries"
+  },
+  "camera_framing": {
+    "fit": "raw car bounds projected on each view's screen axes fill car_width_fill of the width or car_height_fill of the height, whichever binds first; zoom out further only if the padded car box would leave frame_x/frame_y; parallel scale is half the visible height",
+    "car_width_fill": 0.58,
+    "car_height_fill": 0.65,
+    "pad_lower_m": [0.15, 0.15, 0.10],
+    "pad_upper_m": [0.15, 0.15, 0.20],
+    "padding": "stills-only padded car box, symmetric in X; the sweep crop keeps its own padding",
+    "frame_x": [0.04, 0.82],
+    "frame_y": [0.06, 0.94],
+    "legend_x": 0.87,
+    "downstream_xyz": [-1, 0, 0],
+    "placement": "padded box against the upstream side of the frame so free space is downstream; centred along the flow axis"
+  },
+  "enumeration": "all saved star.vis.StreamPart derived parts, one part at a time; seeds and integration unchanged",
+  "zero_parts": "write streamline-inventory.json and fail without images or completion",
+  "streamline_colouring": {
+    "mode": "SCALAR",
+    "field": "magnitude of each saved StreamPart's own Velocity field (must be the built-in Velocity); SI m/s",
+    "range": "fixed range_lower_factor x |Air_Speed| to range_upper_factor x |Air_Speed| (the sim's Air_Speed global, SI), each bound rounded to the nearest whole m/s (UC27 13.9 m/s: 5-20 m/s); missing, non-vector, non-velocity or non-finite Air_Speed, or an empty range, fails",
+    "range_lower_factor": 0.35,
+    "range_upper_factor": 1.45,
+    "outside_range": "not clipped; slower flow keeps the lowest colour and faster flow the top colour",
+    "colourmap_kind": "user lookup table created in the private copy (LookupTableManager.createLookupTable, setColorMap); name, colour space and stops must read back before use",
+    "colourmap_lifetime": "STAR saves user tables in its client settings (Places.getUserDirectory()/config); job.sh sets that with -nbuserdir $SLURM_TMPDIR/result-sweep-client and the macro refuses to create the table unless netbeans.user is that directory. An existing same-named table identical to ours is replaced (replaced_stale_table), any other refuses. The table is deleted after the last image, and in a finally on failure",
+    "colour_space": "RGB",
+    "line_width_px": 4,
+    "colourmap": "Aero stills velocity blue-cyan-green-yellow-red",
+    "colour_stops_hex": [
+      "#2140c8",
+      "#0aa0c8",
+      "#2ca02c",
+      "#d8b400",
+      "#d62020"
+    ],
+    "colourmap_reason": "full-spectrum map, evenly spaced stops blue, cyan, green, gold yellow, red; the car is grey and has no legend, so the lines own every hue. Yellow is a darker gold so it still reads on white"
+  },
+  "legends": {
+    "layout": "one vertical velocity legend at x = legend_x, no pressure legend; its box (bar, labels right, title above) must stay inside the image and clear of the car frame and the axis triad",
+    "x": 0.87,
+    "velocity_y": 0.35,
+    "height": 0.3,
+    "bar_width": 0.025,
+    "label_height": 0.018,
+    "title_height": 0.019,
+    "triad_box_x0_x1_y0_y1": [0, 0.13, 0, 0.24]
+  },
+  "max_parts": 100,
+  "preview_parts": 2,
+  "data_domain": "actual simulated half-domain, no mirroring",
+  "full_domain": {
+    "data_domain": "actual simulated full domain, no mirroring",
+    "detection": "full only when every symmetry boundary of the fluid regions has known extents and none lies on y=0 (both y ends within tolerance_m), the car reaches at least car_side_m to each side of y=0 and the fluid extends beyond the car by more than tolerance_m on each side in y; anything else, including a failed read, keeps the historical half-domain rendering and never fails the render",
+    "tolerance_m": 0.005,
+    "car_side_m": 0.1
+  }
+}

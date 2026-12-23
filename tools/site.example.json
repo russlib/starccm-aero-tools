@@ -1,0 +1,10 @@
+{
+  "slurm_account": "def-smith_cpu",
+  "slurm_gpu_account": "def-smith_gpu",
+  "unix_group": "def-smith",
+  "cluster_host": "cluster.example.org",
+  "operator_user": "alex",
+  "reader_user": "alexread",
+  "base_modules": "StdEnv/2023",
+  "star_module": "starccm/20.04.007-R8"
+}
