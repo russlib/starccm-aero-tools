@@ -32,7 +32,9 @@ REGION_PREFIX = 'Aero_Region_Downforce__'
 CAR_BOUNDARIES = frozenset(('Bodywork', 'Chassis', 'Flow Conditioning', 'Front Tires', 'Front Wing',
     'Nose Cone', 'Percy', 'Rear Tires', 'Rear Wing', 'Rear Wing Mounting', 'Undertray',
     'UC22 Powertrain', 'UC26 Suspention'))
-REGION_NAME = REGION_PREFIX + r'[A-Za-z][A-Za-z0-9]*(?: [A-Za-z0-9]+)*'
+# Listed names are matched exactly, so underscores and hyphens work. The general form keeps unlisted names recognised and ignored.
+REGION_NAME = (REGION_PREFIX + '(?:' + '|'.join(map(re.escape, sorted(CAR_BOUNDARIES, key=len, reverse=True)))
+               + r'|[A-Za-z][A-Za-z0-9]*(?: [A-Za-z0-9]+)*)')
 CLA_NAME = 'Whole-car ClA (2 × half-domain Cl × reference area)'
 CLA_FULL_NAME = 'Whole-car ClA (full-domain Cl × reference area)'
 # Undetermined domain: the simulated domain's own Cl x area, never called whole-car. Its exact label is also the

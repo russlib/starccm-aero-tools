@@ -1,5 +1,8 @@
 # Fir desktop job package
 
+To build a first job, see step 8 of [Using this somewhere else](../../docs/ADAPTING.md). The rest of this file is the team's
+reference. It mentions their launcher, collector and **Check connection** button, which are not included.
+
 Explicit remesh modes now accept a previously solved source: dependency checks run first, then the private solution is cleared before replacing its mesh. This also corrects the previously unreachable clearing branch for retained inspected packages. The original source stays unchanged. Native volume dimensions are checked against `Dimensions.Builder().volume(1).build()`; STAR's derived Volume exponent is not represented as a length exponent of three.
 
 `buildPackage(plan)` only prepares UTF-8 text files. It never copies a simulation, connects to Fir, submits, or starts STAR. The caller supplies an immutable server-validated plan and separately transfers an independently hash/size-verified source as `input.sim`. Private licensing remains in the existing `$HOME/.config/starccm/pod-env.sh`; no credentials enter the package.
@@ -143,7 +146,7 @@ still used. A package built without an inspected record for that file carries
 `cla_report` {status: discover}: `FirRun.java` finds the report itself by the
 same name, class and direction rule and names it (`FIR_CLA_REPORT_NAME`), and
 there is no pre-submit area to compare. A `plan.json` without `cla_report`
-(older launchers) runs exactly as before and writes no record. Up to 24 series retain 500 points each, leaving room for
+(older launchers) runs exactly as before and writes no record. Up to 32 series retain 500 points each, leaving room for
 all declared reports and supported residuals. Existing packages and running
 jobs are unchanged. Collector source support requires a **separate approved
 collector install**, and native live sampling still needs a future authorized run.

@@ -26,12 +26,17 @@ export class MeshWalltimeError extends InputError {
 }
 
 export function validateMeshWalltime({ mode, source, resources }) {
-  if (mode === 'solve') return;
-  const outputBytes = Math.max(source.size_bytes, MESHED_OUTPUT_FLOOR_BYTES);
+  // A saved-mesh solve's result is about its source size; it still has to start STAR and load the file.
+  const outputBytes = mode === 'solve' ? source.size_bytes : Math.max(source.size_bytes, MESHED_OUTPUT_FLOOR_BYTES);
   const reserve = 120 + Math.ceil((source.size_bytes + outputBytes) / HASH_BYTES_PER_SECOND);
   // The runner truncates hours to whole seconds, even though Slurm rounds up.
+  const available = Math.floor(resources.hours * 3600) - reserve;
+  if (mode === 'solve') {
+    if (available < SOLVE_LAUNCH_MIN_SECONDS) throw new InputError(`Solve walltime too short: allow at least ${reserve + SOLVE_LAUNCH_MIN_SECONDS} seconds (${reserve} seconds reserved for hashing and ${SOLVE_LAUNCH_MIN_SECONDS} seconds to start STAR and load the file), plus the solving time. Increase the time limit.`);
+    return;
+  }
   const star = MIN_MESH_STAR_SECONDS + (mode === 'mesh-solve' ? SOLVE_LAUNCH_MIN_SECONDS : 0);
-  if (Math.floor(resources.hours * 3600) - reserve < star) throw new MeshWalltimeError(reserve, mode);
+  if (available < star) throw new MeshWalltimeError(reserve, mode);
 }
 
 export function validateCasePath(value) {

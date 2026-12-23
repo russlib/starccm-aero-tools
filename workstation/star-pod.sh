@@ -14,8 +14,10 @@ LICPATH="${STARCCM_POD_LICPATH:-1999@flex.cd-adapco.com}"
 FABRIC="${STARCCM_FABRIC:-tcp}"
 if [[ ! -s "$KEYFILE" ]]; then
   echo "ERROR: PoD key file empty: $KEYFILE" >&2
-  echo "  Open that file in a text editor, paste the key, save, then run: chmod 600 $KEYFILE" >&2
+  echo "  First run: mkdir -p \"$(dirname "$KEYFILE")\" && touch \"$KEYFILE\" && chmod 600 \"$KEYFILE\"" >&2
+  echo "  Then open it in a text editor, paste the key and save." >&2
   exit 3
 fi
+chmod 600 "$KEYFILE"   # nobody else on this computer should read the key
 PODKEY="$(tr -d '[:space:]' < "$KEYFILE")"
 exec "$STAR" -fabric "$FABRIC" -power -podkey "$PODKEY" -licpath "$LICPATH" "$@"

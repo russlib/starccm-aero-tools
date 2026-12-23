@@ -31,7 +31,7 @@
     "runner_deadline_seconds": @@RUNNER_DEADLINE@@,
     "time_limit_minutes": @@TIME_LIMIT_MINUTES@@,
     "core_hour_cap": @@CORE_HOUR_CAP@@,
-    "memory_scope": "job cgroup including cached memory",
+    "memory_scope": "job cgroup; the guard excludes cached file memory",
     "unavailable_telemetry": "fail closed before start, during execution, and final sample; no inferred zero"
   },
   "approval": "independent target preview config+SHA; separate full render allocation only after parent visual review"

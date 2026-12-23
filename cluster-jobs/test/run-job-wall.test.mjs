@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const templates = fileURLToPath(new URL('../templates/', import.meta.url));
 const wall = (plan, end, now) => {
-  const run = spawnSync(process.platform === 'win32' ? 'py' : 'python3', [...(process.platform === 'win32' ? ['-3.11'] : []), '-c',
+  const run = spawnSync(process.platform === 'win32' ? 'py' : 'python3', [...(process.platform === 'win32' ? ['-3'] : []), '-c',
     `import json,sys; sys.path.insert(0, ${JSON.stringify(templates)}); import run_job; print(run_job.star_wall_seconds(json.loads(sys.argv[1]), sys.argv[2] or None, float(sys.argv[3])))`,
     JSON.stringify(plan), end ?? '', String(now)], { encoding: 'utf8', windowsHide: true, timeout: 30000 });
   assert.equal(run.status, 0, run.stderr);

@@ -7,6 +7,13 @@ the documented full-car scene/region/boundary contracts; this is not an arbitrar
 STAR case converter. A compile or fixture test does not prove those objects exist
 in a particular source. A separate native preview checks them.
 
+## Cost of a first preview
+
+A preview renders five frames but asks for the same machine as the full render. Mesh, `pressure-x` and the other
+historical targets ask for 192 cores and 725 GiB for up to two hours: up to 384 core-hours. `velocity-x`, `velocity-y`
+and `velocity-z` ask for 64 cores and 240 GiB for 90 minutes: up to 96. Start with a velocity one. Read the generated
+`job.sh` and `manifest.json` and get approval before you submit.
+
 ## Prepare locally
 
 Record the completed job's exact scheduler WorkDir, canonical source path, full
@@ -49,8 +56,7 @@ frames and media outside Git. Preserve previous packages and outputs.
 Read the [operator commands and recovery procedure](operator/README.md). Supply
 the existing authenticated SSH route as an argv JSON array, with the destination
 host but without a trailing remote command. The operator appends `python3 -`.
-It does not provision access or copy credentials. Use the approved workhorse for
-sustained orchestration and transfers.
+It does not provision access or copy credentials.
 
 Before live submission, compile the generated Java against installed STAR
 20.04.007-R8/JDK21 without starting STAR, check generated shell/Python syntax,
@@ -108,4 +114,4 @@ python3 -m unittest discover -s postprocess/completed-exports -p 'test_integrati
 ```
 
 Native previews and actual scheduler receipts remain separate evidence. Record
-exact commit tests and live results in the PR/issue, not a second status document.
+what you tested and the live results in your own `MY-SETUP.md`.

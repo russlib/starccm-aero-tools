@@ -42,7 +42,7 @@ async function fixture(t, draft) {
   await Promise.all(Object.entries(files).map(([name, text]) => writeFile(path.join(root,name),text)));
   await writeFile(path.join(root,'input.sim'),input);
   const guard=() => spawnSync(process.platform==='win32'?'py':'python3',
-    [...(process.platform==='win32'?['-3.11']:[]),path.join(root,'guard.py'),'package'],
+    [...(process.platform==='win32'?['-3']:[]),path.join(root,'guard.py'),'package'],
     {cwd:root, env:{...process.env,FIR_RESULTS:out}, encoding:'utf8', windowsHide:true, timeout:10000});
   return {root,files,guard};
 }

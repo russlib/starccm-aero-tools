@@ -14,8 +14,8 @@ these as starting points and time your own case.
 | Half car, 93.5 M cells, coupled, restart test | 2 x 192 | 3.3 to 4.3 |
 
 - **Two nodes cost about the same as one for a half car.** They were nearly twice as fast for
-  1 to 3 % more core time, so solves that ask for all 192 cores now default to two
-  nodes. Mesh-only jobs and smaller requests use one.
+  1 to 3 % more core time, so the team's launcher uses two nodes for solves that ask for
+  all 192 cores. `buildPackage` itself uses one unless you set `resources.nodes`, and `make-job.mjs` always uses one. Mesh-only jobs and smaller requests use one.
 - **One node slows down somewhere between 174 and 200 M cells.** Cost per cell was flat up to
   174 M and about 1.4x higher at 200 M, from the team's job timings. The likely cause is memory bandwidth; that was not proven.
 - **Short restart tests can mislead.** One showed a 25 % gain that was 6 to 8 % in a full

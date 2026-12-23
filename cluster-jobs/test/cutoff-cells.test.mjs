@@ -12,7 +12,7 @@ import { buildPackage } from '../lib/fir-package.mjs';
 
 const sha = text => createHash('sha256').update(text).digest('hex');
 const runPython = (args, options) => spawnSync(process.platform === 'win32' ? 'py' : 'python3',
-  [...(process.platform === 'win32' ? ['-3.11'] : []), ...args], { windowsHide: true, encoding: 'utf8', ...options });
+  [...(process.platform === 'win32' ? ['-3'] : []), ...args], { windowsHide: true, encoding: 'utf8', ...options });
 const MESH_SOLVE = { mode: 'mesh-solve', cores: 48, ram_gib: 128, hours: 2, iteration_kind: 'additional', iteration_value: 20 };
 const MESH_ONLY = { mode: 'mesh-only', cores: 48, ram_gib: 128, hours: 2 };
 const SOLVE = { mode: 'solve', cores: 48, ram_gib: 128, hours: 2, solution_policy: 'fresh', iteration_kind: 'additional', iteration_value: 20 };

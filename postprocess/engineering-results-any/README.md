@@ -12,6 +12,9 @@ From the repository root on Windows:
 py -3.11 postprocess/engineering-results-any/engineering_operator.py prepare 65441349 --date 20261017 --result-path /scratch/cfdreader/aero/my-run/results/65441349/result.sim --expected-iteration 2000 --expected-cells 254574767
 ```
 
+The path uses the second account, `cfdreader`. If your own account owns the result, put your username in the path
+and add `--fir-user YOUR_USERNAME`; the two must match.
+
 This creates an **offline pending plan**, not a readiness claim, in
 `postprocess/engineering-results-any/.state/65441349/`. Optional
 `--expected-size BYTES` and `--expected-sha256 SHA256` pin the completed result.
@@ -55,6 +58,12 @@ python3 postprocess/engineering-results-any/qualify_snapshot.py postprocess/engi
 Submit/recover stores that resolved package inspection locally. Fetch/output
 files are create-only. Qualification preserves the website contract; it does
 not publish. Other completed solves can supply their own optional pins.
+
+The qualified file holds checked raw values. To get ClA, drag area and front/rear balance, pass it through
+`validateEngineeringResults` and then `deriveEngineeringResults` in `postprocess/shared/engineering-results.mjs`;
+`test_qualify_snapshot.py` has a working example. Two balances come out: one from the axles saved in the file, and
+`reference_balance` from `DESIGN_WHEELBASE_M`, which is an example value until you set your own. x points forward
+and downforce is along -z.
 
 ## Definitions and discovery
 
