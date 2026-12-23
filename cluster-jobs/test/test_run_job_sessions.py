@@ -224,6 +224,15 @@ class Sessions(unittest.TestCase):
                 self.assertNotIn('FIR_PHASE', self.launched[0].env)
                 self.assertNotIn('FIR_SESSION_NONCE', self.launched[0].env)
 
+    def test_a_solve_is_not_started_when_staging_used_up_its_time(self):
+        self.plan('solve')
+        with patch.object(run_job, 'star_wall_seconds', return_value=299), patch.object(run_job, 'SOLVE_LAUNCH_MIN_SECONDS', 300):
+            self.assertNotEqual(self.run_job(), 0)
+        self.assertEqual(self.launched, [])
+        self.assertEqual(self.status()['state'], 'failed')
+        self.assertIn('Walltime guard: too little time left to start STAR and load the file; the solve was not started.',
+                      self.status()['errors'])
+
     def assert_no_solve(self, error, launches=1):
         self.assertNotEqual(self.run_job(), 0)
         self.assertEqual(len(self.launched), launches, 'the solve session must not start')

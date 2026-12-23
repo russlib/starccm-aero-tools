@@ -17,6 +17,7 @@ test('writes a one-node solve that passes its own package guard, and never overw
   const options = ['--policy', 'resume', '--iterations', '5', '--cores', '32', '--ram', '120', '--hours', '1'];
   const made = run(sim, out, ...options);
   assert.equal(made.status, 0, made.stderr);
+  assert.match(made.stdout, /Time limit 01:00:00\. Largest possible charge: 32\.0 core-hours/);
   const plan = JSON.parse(await readFile(path.join(out, 'plan.json'), 'utf8'));
   assert.deepEqual(plan.iteration_request, { kind: 'additional', value: 5 });
   assert.deepEqual(plan.resources, { cores: 32, ram_gib: 120, hours: 1 });
@@ -25,6 +26,9 @@ test('writes a one-node solve that passes its own package guard, and never overw
   const guard = spawnSync(process.platform === 'win32' ? 'py' : 'python3',
     [...(process.platform === 'win32' ? ['-3'] : []), path.join(out, 'guard.py'), 'package'], { encoding: 'utf8', windowsHide: true });
   assert.equal(guard.status, 0, guard.stderr);
+  // The charge uses the whole minutes Slurm gets, and memory when that costs more.
+  const billed = run(sim, path.join(root, 'billed'), '--policy', 'fresh', '--iterations', '5', '--cores', '32', '--ram', '256', '--hours', '0.121');
+  assert.match(billed.stdout, /Time limit 00:08:00\. Largest possible charge: 8\.5 core-hours/);
   const before = await readdir(out);
   assert.equal(run(sim, out, ...options).status, 1);
   assert.deepEqual(await readdir(out), before);

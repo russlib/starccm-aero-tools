@@ -71,7 +71,7 @@ file into it and check that the copy's hash matches. Use only the copy from here
    the name (`WORK` is your new folder):
    `cat cluster-jobs/InspectSetup.java cluster-jobs/SavedStateContract.java > WORK/InspectSetup.java`.
    On Windows use Git Bash for that, because `>` in Windows PowerShell 5.1 writes UTF-16, which Java rejects.
-2. Run `starccm+ -readonly -np 1 -noretry -batch InspectSetup.java copy.sim`. On Windows the program is
+2. In `WORK`, run `starccm+ -readonly -np 1 -noretry -batch InspectSetup.java copy.sim`. On Windows the program is
    `star\bin\starccm+.bat` inside the install folder. If it stops because it cannot find a licence server, add
    `-licpath port@server`; leave any Power-on-Demand key out of this step. In WSL, also add `-fabric tcp`.
 3. It worked only if the program exits with 0 and the output contains `AERO_INSPECT_END`. That shows STAR-CCM+
@@ -89,10 +89,11 @@ such step, say what it will probably cost and wait for a yes.
   `-readonly` first. The macros in `postprocess/` show how the team does it, but they expect Slurm and the team's
   names.
 - **Pictures or video:** make one picture first.
-- **Solving:** run `workstation/SmallSolve.java` on the copy. It advances exactly 5 iterations, saves
+- **Solving:** copy `workstation/SmallSolve.java` into `WORK` and run it there on the copy, with a new log file. It advances exactly 5 iterations, saves
   `small-solve.sim` and stops. It needs a steady case that already has a volume mesh. It compiles against
-  20.04.007-R8 but has not been run on a real case yet. Set a time limit outside STAR-CCM+ too. It worked only if the
-  log contains `SMALL_SOLVE_OK`. Work out the time and cost of the full run from it, then ask before starting that.
+  20.04.007-R8 but has not been run on a real case yet. Set a time limit outside STAR-CCM+ too. It worked only if
+  the program exits with 0 and that log contains `SMALL_SOLVE_OK`. This shows that it ran and saved, not that the answer
+  is right. Check that the copy's hash has not changed. Work out the time and cost of the full run from it, then ask before starting that.
 
   Never start a solve by just leaving out the macro. A plain `-batch` run goes to the file's own stopping point, which
   can take days, and can save over the file it opened.

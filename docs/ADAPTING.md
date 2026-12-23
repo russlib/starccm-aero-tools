@@ -66,8 +66,8 @@ run all of it. If you are setting it up, start with [Set this up with your AI](S
    - `postprocess/engineering-results-any/ExtractEngineeringResults.java` and
      `cluster-jobs/InspectSetup.java`: the report and boundary names they look up
 
-   The `.sim` file must also already contain what each part looks for. Check this in the setup report before paying
-   for a run:
+   The `.sim` file must also already contain what each part looks for. The setup report lists reports, criteria and scenes, but not a
+   scene's displayers; look at those in STAR-CCM+. Check before paying for a run:
    - Solving: an active stopping criterion named `Maximum Steps`.
    - Mesh pictures: a scene named `3D_Mesh_Scene` with a displayer named `X Normal Mesh PLane` (spelled like that).
    - Force extraction: a force coefficient report (`Full_Car_Cl` or a name you pass) pointing along -z, using
@@ -92,14 +92,16 @@ run all of it. If you are setting it up, start with [Set this up with your AI](S
    that already has a mesh:
 
    ```sh
-   node cluster-jobs/make-job.mjs copy.sim first-job --policy resume --iterations 5 --cores 32 --ram 120 --hours 1
+   node cluster-jobs/make-job.mjs copy.sim first-job --policy fresh --iterations 5 --cores 32 --ram 120 --hours 1
    ```
 
-   This only writes files. `resume` continues the saved solution; `fresh` starts it again. Allow time for starting,
+   This only writes files. Use `fresh` for a mesh with no solution yet, or to start again from zero. Use
+   `resume` only if the file holds a saved solution to continue; without one the job fails after it starts. Allow time for starting,
    loading, saving and checking, not only for the iterations. Then:
    - read `first-job/job.sh` and check the account, cores, memory, time and modules;
-   - upload the folder to its own directory in your scratch space, and the simulation as `input.sim` inside it. Run
-     `sha256sum -c input.sha256` there;
+   - on the cluster, make a private directory first: `mkdir -p -m 700 /scratch/USER/aero/first-job`. The scripts expect
+     that `aero` folder. Run `chmod 700` on it if it already existed;
+   - upload the files into it, and the simulation as `input.sim`. Run `sha256sum -c input.sha256` there;
    - in that directory run `sbatch --test-only job.sh`, which submits nothing;
    - tell the person the largest possible cost, and get a yes;
    - run `sbatch job.sh` once and write down the job number. If the reply is lost, look in `squeue` and `sacct`

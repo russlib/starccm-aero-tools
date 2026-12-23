@@ -990,8 +990,8 @@ frames 1792780300/1792780304, final sample 1792780306; Y 1792780516,
 1792780740. All used 192 CPUs/168 MPI ranks. These exclude scheduler startup and
 some final checks; they are planning evidence rather than measured billing.
 
-**Historical, do not use for cost:** the original 128-CPU planning model (its caps and frame counts are out of date; the estimates below are
-for 128 CPUs, the caps for the current allocations) scales load-to-first-frame time by `168/104`, retains the
+**Historical, do not use for cost:** the original 128-CPU planning model (its caps and frame counts are out of date; use the
+allocation table above for cost) scales load-to-first-frame time by `168/104`, retains the
 observed X/Y/Z cadence of 1/2.25/1.75 seconds per frame, and adds **71 seconds**
 for final checks. Preview has four frame intervals; full has N-1 intervals.
 Streamline costs use the conservative Y cadence and four images per saved part.
