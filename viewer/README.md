@@ -1,0 +1,25 @@
+# Run viewer
+
+A web page for one finished run: forces, convergence plots, aero balance, pictures and videos. It is a
+local copy of the page a Formula SAE team uses for its own runs. It needs Python 3 and a browser, not STAR-CCM+.
+
+- **Windows:** double-click `start.cmd`.
+- **Any computer:** `python viewer/start.py`
+
+It opens with a real example run from the team's car. Only this computer can open the page, and nothing is uploaded.
+The videos are on YouTube, so they need internet.
+
+## Your own runs
+
+**There is no script for this yet.** A run is a folder in `site/runs/`, laid out like `site/runs/example/`:
+
+- `run.json` gives the job number and lists the data files the run has. A part of the page with no file stays empty.
+- `runs.json`, `history.json` and `engineering.json` hold the run's details, its force history and its final numbers.
+- `images/` holds the pictures. The `*-stills*.json` files say which picture goes where.
+
+Open it with `python viewer/start.py --run NAME`. Names use lowercase letters, numbers and hyphens.
+
+When you fill in a run, copy numbers from STAR-CCM+ reports. Never leave example values in place: the page cannot
+tell whose they are. The car drawing in the aero balance section is the team's car, whatever run is open.
+
+`site/` still contains code for the team's sign-in and job list. The viewer does not use it.

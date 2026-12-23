@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [cluster-jobs, field, mesh, operator, integration, engineering]
+        suite: [cluster-jobs, field, mesh, operator, integration, engineering, viewer]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -40,4 +40,5 @@ jobs:
             field|mesh|operator) python3 -m unittest discover -s "postprocess/completed-exports/$SUITE" -p 'test_*.py' ;;
             integration) python3 -m unittest discover -s postprocess/completed-exports -p test_integration.py ;;
             engineering) python3 -m unittest discover -s postprocess/engineering-results-any -p 'test_*.py' ;;
+            viewer) python3 -m unittest discover -s viewer -p 'test_*.py' ;;
           esac

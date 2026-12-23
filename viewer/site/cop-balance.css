@@ -1,0 +1,15 @@
+.cop-balance-panel { padding: 18px 0; border-top: 1px solid var(--line); font-family: Aptos, Arial, sans-serif; }
+.cop-balance-panel .section-heading { margin-bottom: 10px; }
+.cop-balance-panel h3 { font-size: 16px; }
+.cop-balance-value { font-size: clamp(22px, 2.3vw, 30px); font-weight: 600; line-height: 1.3; margin: 0 0 12px; font-variant-numeric: tabular-nums; }
+.cop-balance-position, .cop-balance-note, .cop-balance-unavailable { font-size: 13px; line-height: 1.6; margin: 4px 0; color: var(--muted); }
+.cop-balance-bar { display: block; width: 100%; max-width: 520px; height: auto; margin: 10px 0; }
+.cop-balance-bar text { fill: var(--ink); font: 13px "Aptos Narrow", Aptos, "Arial Narrow", Arial, sans-serif; }
+.cop-balance-guide { stroke: var(--line); stroke-width: 2; stroke-dasharray: 4 4; }
+.cop-balance-span { stroke: var(--blue); stroke-width: 5; }
+.cop-balance-axle { stroke: var(--muted); stroke-width: 2; }
+.cop-balance-marker { fill: var(--ink); }
+.cop-balance-warning { padding: 10px 12px; border-left: 3px solid var(--amber); background: #fff7ec; font-size: 13px; line-height: 1.6; margin: 10px 0; }
+.cop-balance-meaning { margin: -6px 0 10px; color: var(--muted, #555); }
+/* SVG text is in viewBox units; enlarge it when the diagram is drawn narrow. */
+@media (max-width: 480px) { .cop-balance-bar text { font-size: 20px; } }

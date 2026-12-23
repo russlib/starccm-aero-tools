@@ -1,0 +1,26 @@
+.streamline-stills .section-heading{flex-wrap:wrap}
+.streamline-stills .stills-status{margin:0 0 14px}
+.stills-tabs{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 16px;border-bottom:1px solid var(--line)}
+.streamline-stills .stills-tab{font-size:14px;min-height:42px;padding:8px 14px;margin-bottom:-1px;border:0;border-bottom:3px solid transparent;border-radius:6px 6px 0 0;background:none;color:var(--muted)}
+.streamline-stills .stills-tab:hover{background:#f1f4f7;color:var(--ink)}
+.streamline-stills .stills-tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink);background:none}
+.stills-picker{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.stills-picker .stills-choice{font-size:13px;min-height:38px;padding:7px 15px}
+.stills-choice[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.stills-choice[aria-pressed=true]:hover{background:#292d47}
+.stills-picker label{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted);width:100%;max-width:360px}
+.stills-picker select{min-height:40px;padding:7px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);font:inherit}
+.stills-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.stills-grid.stills-single{grid-template-columns:minmax(0,1fr)}
+.stills-view{margin:0;min-width:0;border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff}
+.stills-view h4{font-size:13px;margin:0 0 9px}
+.stills-link{display:block;text-decoration:none}
+.stills-link img{display:block;width:100%;height:auto;border-radius:7px;background:#fff}
+.stills-link:hover img{opacity:.92}
+.stills-full{display:block;font-size:11px;line-height:1.6;margin-top:7px;color:var(--blue)}
+.stills-link:hover .stills-full{text-decoration:underline}
+.stills-failure{font-size:11px;line-height:1.6;margin-top:7px}
+.stills-failure{color:var(--red)}
+.stills-missing{padding:18px 10px;border:1px dashed #cbd1d9;border-radius:7px;text-align:center;font-size:12px;color:var(--muted);background:#f7f8fa}
+.streamline-stills .stills-note{margin:14px 0 0}
+@media(max-width:560px){.stills-grid{grid-template-columns:1fr}.stills-view{padding:10px}}

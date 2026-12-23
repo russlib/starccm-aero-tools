@@ -1,0 +1,49 @@
+/* Captured run parameters use the dashboard's existing type and colour system. */
+.variable-chips { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .5rem; }
+.variable-chip { display: inline-block; border: 1px solid #ccd9d8; border-radius: .3rem; padding: .2rem .45rem; background: #eff5f3; color: #294f46; font-size: .73rem; line-height: 1.4; }
+.variable-chip.muted { color: #66736f; background: transparent; border-color: #e0e5e1; }
+.run-variables { margin: 1rem 0; border-top: 1px solid var(--line); padding-top: .75rem; min-width: 0; }
+.variable-controls { display: flex; align-items: end; flex-wrap: wrap; gap: .6rem 1rem; margin: .75rem 0 .4rem; }
+.variable-controls > label:not(.variable-toggle) { display: flex; flex: 1 1 14rem; min-width: 0; flex-direction: column; gap: .3rem; font-size: 12px; }
+.variable-controls input[type=search], .variable-baseline-select select { width: 100%; min-width: 0; padding: .5rem .6rem; border: 1px solid #bbc9c3; border-radius: .3rem; background: #fff; font: inherit; }
+.variable-controls .variable-toggle { display: flex; gap: .4rem; align-items: center; min-height: 36px; font-size: 12px; }
+.variable-controls [hidden] { display: none; }
+.variable-table-wrap { overflow: auto; max-height: 24rem; border: 1px solid #dce2dc; border-radius: .3rem; margin-bottom: .7rem; }
+.variable-table { width: 100%; border-collapse: collapse; font-size: .8rem; text-align: left; }
+.variable-table [hidden] { display: none; }
+.variable-table-wrap:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.variable-table th, .variable-table td { padding: .6rem; border-top: 1px solid #e2e7e2; vertical-align: top; overflow-wrap: anywhere; min-width: 6rem; white-space: normal; }
+.variable-table thead th { position: sticky; top: 0; background: #f3f5ef; z-index: 1; }
+.variable-table th[scope=row] { min-width: 10rem; font-weight: 500; }
+.variable-table small { display: block; color: #626f68; margin-top: .2rem; font-weight: 400; }
+.variable-table .variable-context { color: var(--ink); line-height: 1.45; }
+.variable-raw-key { margin-top: .35rem; font-weight: 400; font-size: .7rem; }
+.variable-raw-key > summary { cursor: pointer; color: var(--blue); }
+.variable-raw-key code { display: block; max-width: 26rem; margin-top: .3rem; overflow-wrap: anywhere; white-space: normal; }
+.variable-definition { font-family: ui-monospace, Consolas, monospace; font-size: .75rem; max-width: 24rem; }
+.variable-changed { background: #fff9e9; }
+.variable-difference { color: #80541a; font-weight: 600; }
+.variable-provenance { margin: 1rem 0 .25rem; }
+.variable-provenance .hash { overflow-wrap: anywhere; font-family: ui-monospace, Consolas, monospace; font-size: .73rem; }
+.detail-variable-chips { margin: 0 0 14px; }
+.variable-key-strip { display: flex; align-items: center; gap: .5rem 1rem; }
+.variable-key-values { display: flex; flex: 1; align-items: center; gap: .4rem; min-width: 0; }
+.variable-key-values .variable-chip { padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--ink); font-size: 12px; }
+.run-variables [hidden] { display: none; }
+.variable-key-differences { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: .4rem; min-width: 0; padding: .3rem 0; font-size: 11px; }
+.variable-comparison-label { flex-shrink: 0; color: var(--muted); font-size: 11px; }
+.variable-diff-chip { flex: 0 1 auto; min-width: 0; max-width: min(28rem, 100%); white-space: normal; overflow: visible; overflow-wrap: anywhere; border: 1px solid #e5d6bb; border-radius: 5px; padding: .12rem .4rem; color: #80541a; background: #fff9e9; }
+.variable-baseline-select { display: flex; align-items: center; gap: .4rem; flex: 0 1 20rem; min-width: 0; font-size: 12px; white-space: nowrap; }
+.variable-baseline-select select { text-overflow: ellipsis; padding: .3rem .4rem; }
+.variable-all-settings { margin-top: .5rem; }
+.variable-all-settings > summary { width: fit-content; padding: .25rem 0; font-size: 12px; color: var(--blue); cursor: pointer; }
+.variable-all-settings[open] > summary { margin-bottom: .5rem; }
+@media (max-width: 640px) {
+  .variable-key-values { flex-wrap: wrap; }
+  .variable-key-differences { flex-basis: 100%; }
+  .variable-controls { align-items: stretch; }
+  .variable-controls > label:not(.variable-toggle) { flex-basis: 100%; }
+  .variable-key-strip { flex-direction: column; align-items: stretch; }
+  .variable-baseline-select { flex-basis: auto; }
+  .variable-key-values .variable-chip { font-size: 11px; }
+}

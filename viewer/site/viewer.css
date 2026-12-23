@@ -1,0 +1,56 @@
+/* Local run viewer. The shared scripts reveal controls for accounts, a live feed and
+   editing; this page has none, so they stay hidden. */
+.example-page #tabs, .example-page #headerControls, .example-page #identity, .example-page #feedWarning,
+.example-page #firUsage, .example-page #runTypeFilters, .example-page #linkedRunNote, .example-page .run-sidebar,
+.example-page .detail-actions, .example-page .run-link-feedback, .example-page .label-availability,
+.example-page .video-export, .example-page .media-actions, .example-page .publish-open, .example-page .run-publish-panel { display: none !important; }
+.example-page .run-layout { display: block; }
+.example-page .example-label { margin-left: auto; }
+/* The public view keeps finished results only. It drops the beta group, the
+   full captured-settings table and captions written for debugging a live run
+   (feed and log coverage, upload bookkeeping, allocation accounting). The
+   page still builds them. Hide clutter here, not in the scripts. */
+.example-page .monitor-update, .example-page .chart-coverage, .example-page .chart-samples,
+.example-page .chart-history-warning, .example-page .technical .chart-note,
+.example-page .youtube-summary:not([data-state=error]), .example-page .media-progress, .example-page .youtube-status,
+.example-page .youtube-quality, .example-page .youtube-metadata .update, .example-page .youtube-privacy ~ .update,
+.example-page .stills-status:not([data-state=error]), .example-page .param-grid small, .example-page .requested-used,
+.example-page .chain-note, .example-page .chain-evidence, .example-page .streamline-stills .section-heading button,
+.example-page .run-variables, .example-page .run-slot[data-slot=compare], .example-page .run-compare-video, .example-page .cp-sweep-panel { display: none !important; }
+@media (min-width: 1280px) { .example-page .run-detail.bento { grid-template-areas: "head head" "main side" "beta beta"; } }
+/* Unknown run: only this plain message. */
+.run-missing #main > :not(#runMissing), .run-missing .example-label { display: none !important; }
+.not-published { max-width: 880px; margin: 0 0 28px; padding: 22px 26px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+.not-published h1 { margin: 0 0 12px; font-size: 24px; line-height: 1.2; }
+.not-published .example-actions { margin: 0; }
+
+/* Remove header pills (Air speed, Target iterations, Mesh cells) and redundant header metadata on public view. */
+.example-page .detail-variable-chips,
+.example-page .detail-submitter,
+.example-page .detail-meta,
+.example-page .run-progress,
+.example-page .run-compute {
+  display: none !important;
+}
+
+/* Remove verbose technical captions, caveats, and helper notes across public panels. */
+.example-page .stills-note,
+.example-page .youtube-privacy,
+.example-page .media-description,
+.example-page .chart-note,
+.example-page .chart-history-final-warning,
+.example-page .monitor-checked,
+.example-page .force-variation,
+.example-page .cop-balance-note,
+.example-page .cop-raw-value,
+.example-page .cop-balance-position,
+.example-page .cop-balance-meaning,
+.example-page .engineering-results .facts small,
+.example-page .engineering-results figcaption.update,
+.example-page .engineering-results .update,
+.example-page .engineering-results details,
+.example-page .chain-provenance,
+.example-page .chain-completion,
+.example-page .run-monitor > p:not(.empty):not(.alert) {
+  display: none !important;
+}

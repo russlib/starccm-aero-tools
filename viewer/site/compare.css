@@ -1,0 +1,29 @@
+.run-compare .variable-table-wrap { max-height: none; }
+.run-compare .variable-table { font-family: "Aptos Narrow", Aptos, "Arial Narrow", Arial, sans-serif; }
+.run-compare .variable-table td,
+.run-compare .variable-table th:not([scope="row"]):not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+.run-compare .variable-table thead th { background: #f7f8f9; }
+.run-compare .variable-table small { font-size: 11px; }
+.run-compare .variable-table th[scope="row"] { min-width: 8rem; }
+.run-compare .variable-table td { min-width: 5rem; }
+.run-compare .chart-note + .chart-note { margin-top: .5rem; }
+.run-compare .compare-headline { margin: 1rem 0; font-family: Aptos, Arial, sans-serif; font-variant-numeric: tabular-nums; line-height: 1.4; }
+.run-compare .compare-headline strong { display: block; font-size: 20px; font-weight: 600; }
+.run-compare .compare-headline-detail { display: block; margin-top: .35rem; font-size: 14px; }
+.run-compare .compare-speed-note { margin: .6rem 0; }
+.run-compare .variable-table th[scope="row"] { position: sticky; left: 0; background: #fff; z-index: 1; }
+.run-compare .variable-table caption { padding: .6rem; text-align: left; color: #626f68; }
+/* Stack each quantity and its deltas on phones; no horizontal scroll is needed. */
+@media (max-width: 640px) {
+  .run-compare .compare-force-basis { display: none; }
+  .run-compare .variable-table-wrap { overflow: visible; }
+  .run-compare .variable-table,
+  .run-compare .variable-table tbody { display: block; }
+  .run-compare .variable-table caption { display: block; }
+  .run-compare .variable-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .run-compare .variable-table tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-top: 1px solid #dce2dc; }
+  .run-compare .variable-table th[scope="row"] { position: static; grid-column: 1 / -1; text-align: left; }
+  .run-compare .variable-table td,
+  .run-compare .variable-table th[scope="row"] { min-width: 0; border: 0; padding: .5rem; }
+  .run-compare .variable-table td::before { content: attr(data-label); display: block; color: #626f68; font-size: 11px; margin-bottom: .3rem; text-align: left; }
+}
