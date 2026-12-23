@@ -17,9 +17,13 @@ The videos are on YouTube, so they need internet.
 - `runs.json`, `history.json` and `engineering.json` hold the run's details, its force history and its final numbers.
 - `images/` holds the pictures. The `*-stills*.json` files say which picture goes where.
 
+Every data file names its job number. The page refuses a file whose number differs from `run.json` and says so at
+the top. It also says so when the force history is missing.
+
 Open it with `python viewer/start.py --run NAME`. Names use lowercase letters, numbers and hyphens.
 
-When you fill in a run, copy numbers from STAR-CCM+ reports. Never leave example values in place: the page cannot
-tell whose they are. The car drawing in the aero balance section is the team's car, whatever run is open.
+Start from an empty folder, not a copy of the example. Copy numbers from your own STAR-CCM+ reports: if an example
+value is left under your job number, the page cannot tell. Git ignores every run folder except the example, so yours
+are not uploaded by accident. The car drawing in the aero balance section is the team's car, whatever run is open.
 
 `site/` still contains code for the team's sign-in and job list. The viewer does not use it.

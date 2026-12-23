@@ -19,3 +19,5 @@ __pycache__/
 node_modules/
 .DS_Store
 Thumbs.db
+/viewer/site/runs/*
+!/viewer/site/runs/example/

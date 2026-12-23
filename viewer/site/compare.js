@@ -214,7 +214,7 @@
       root.append(headline(current, previous, a, b));
       if (differentSpeeds(current, previous)) root.append(el('p', 'chart-note compare-speed-note', speedReason(current, previous)));
       const rows = [['speed', 'Air speed · km/h'], ['downforce', 'Downforce · N'], ['drag', 'Drag · N'], ['cl', 'Cl'], ['cd', 'Cd'], ['ld', 'L/D (monitor)']];
-      if (a && b) { Object.assign(current, engineeringMetrics(a)); Object.assign(previous, engineeringMetrics(b)); rows.push(['cla', 'Whole-car ClA · m² (saved)'], ['cda', 'Whole-car CdA · m² (saved)'], ['balance', 'Front aero · % (1550 mm design wheelbase)']); }
+      if (a && b) { Object.assign(current, engineeringMetrics(a)); Object.assign(previous, engineeringMetrics(b)); rows.push(['cla', 'Whole-car ClA · m² (saved)'], ['cda', 'Whole-car CdA · m² (saved)'], ['balance', 'Front aero · % (design wheelbase)']); }
       const shared = coverage(current, previous);
       const wrap = el('div', 'variable-table-wrap'); wrap.tabIndex = 0; wrap.setAttribute('role', 'region'); wrap.setAttribute('aria-label', 'Baseline comparison table');
       const table = el('table', 'variable-table'), head = el('thead'), titles = el('tr'), body = el('tbody');

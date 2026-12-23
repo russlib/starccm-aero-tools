@@ -67,6 +67,14 @@ class ViewerTest(unittest.TestCase):
         images = {path.stem for path in (folder / 'images').glob('*.png')}
         self.assertTrue(images)
         self.assertEqual({stem for stem in images if stem not in text}, set())
+        # Every still named in the data has its picture.
+        for name in run['files']:
+            if '-stills' in name:
+                stills = json.loads((folder / name).read_text(encoding='utf-8'))['stills']
+                named = {image[size]['sha256'] for group in stills['streamlines'] for image in group['images']
+                         for size in ('full', 'web')}
+                self.assertTrue(named, name)
+                self.assertEqual(named - images, set(), name)
 
 
 if __name__ == '__main__':

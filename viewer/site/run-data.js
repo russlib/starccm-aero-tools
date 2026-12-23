@@ -14,11 +14,37 @@
   let job = null, files = [];
   const whenReady = callback => document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', callback, {once: true}) : callback();
 
+  // Say on the page what is missing or wrong, so a gap is never mistaken for a full result.
+  const unused = file => file === 'history.json' ? 'the plots show only the samples saved in runs.json' : 'it is not shown';
+  const problems = new Set();
+  function problem(text) {
+    if (problems.has(text)) return;
+    problems.add(text);
+    whenReady(() => {
+      const box = document.getElementById('runProblems'), line = document.createElement('p');
+      line.textContent = text;
+      box.append(line);
+      box.hidden = false;
+    });
+  }
+  // Every data file names the job it came from. One left over from another run must not be shown.
+  function belongs(file, value) {
+    const same = id => String(id) === job;
+    if (file === 'runs.json') return Array.isArray(value?.jobs) && value.jobs.length === 1 && same(value.jobs[0]?.id)
+      && Object.entries(value.monitors || {}).every(([id, monitor]) => same(id) && (!monitor?.data || same(monitor.data.job_id)));
+    if (file === 'chains.json') return true;
+    for (const key of ['snapshot', 'stills', 'media']) if (value && Object.hasOwn(value, key)) return value[key] === null || same(value[key].job_id);
+    return same(value?.job_id);
+  }
+
   // run.json names the job and lists the files this run has; then open the job as a link to it would.
   const ready = (run ? realFetch(`${base}run.json`, {headers: {Accept: 'application/json'}}).then(response => response.ok ? response.json() : null) : Promise.resolve(null))
     .then(value => {
-      if (!/^[1-9][0-9]{0,17}$/.test(value?.job_id || '') || !Array.isArray(value.files)) return false;
-      ({job_id: job, files} = value);
+      if (!/^[1-9][0-9]{0,17}$/.test(String(value?.job_id ?? '')) || !Array.isArray(value.files)) return false;
+      job = String(value.job_id);
+      files = value.files;
+      whenReady(() => { document.querySelector('.brand').href = `/?run=${run}`; });
+      if (!files.includes('history.json')) problem('This run has no history.json, so the plots show only the samples saved in runs.json.');
       const url = new URL(location.href);
       if (url.searchParams.get('job') !== job) { url.searchParams.set('job', job); history.replaceState(history.state, '', url); }
       globalThis.dispatchEvent(new PopStateEvent('popstate', {state: history.state}));
@@ -56,7 +82,18 @@
     if (!found) return reply(404, {error: 'Not part of this viewer.'});
     if (found.value) return reply(200, found.value);
     if (found.missing && !files.includes(found.file)) return reply(200, found.missing);
-    return realFetch(base + found.file, {signal, headers: {Accept: 'application/json'}});
+    const response = await realFetch(base + found.file, {signal, headers: {Accept: 'application/json'}});
+    const value = response.ok ? await response.json().catch(() => null) : null;
+    signal?.throwIfAborted();
+    if (value === null) {
+      problem(`${found.file} is missing or is not valid JSON, so ${unused(found.file)}.`);
+      return reply(404, {error: `${found.file} could not be read.`});
+    }
+    if (!belongs(found.file, value)) {
+      problem(`${found.file} belongs to a different job than run.json (${job}), so ${unused(found.file)}.`);
+      return reply(409, {error: `${found.file} belongs to a different job.`});
+    }
+    return reply(200, value);
   }
   globalThis.fetch = (input, init = {}) => {
     const url = new URL(typeof input === 'string' || input instanceof URL ? input : input.url, location.href);

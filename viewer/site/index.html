@@ -67,6 +67,7 @@
       <p>Check the name after <code>?run=</code> in the address. Runs are folders in <code>viewer/site/runs</code>.</p>
       <p><a href="/">Open the example run</a></p>
     </section>
+    <div class="alert" id="runProblems" role="alert" hidden></div>
     <div id="loading" class="loading" role="status">Loading the run…</div>
     <section class="login" id="login" hidden><p id="loginMessage" hidden></p></section>
     <section id="dashboard" hidden aria-label="Run">
@@ -105,7 +106,7 @@
       <p>Front % = 100 × front fraction<br>Rear % = 100 − front %</p>
     </div>
     <p>Aero balance uses the qualified ground-plane load-equivalent CoP, including drag pitching moment. The raw saved Full_Car_CoP x and location are shown separately unless that x agrees with the ground-plane CoP x to within 1 mm.</p>
-    <p>Design wheelbase (front axle fixed): the headline front aero percentage uses the 1550 mm UV25 design wheelbase (UV25 Mass Breakdown). Keep the saved front axle x and set rear x = front x − the design wheelbase (+x forward). Saved CAD axle spacing and shares remain visible as secondary detail.</p>
+    <p>Design wheelbase (front axle fixed): the headline front aero percentage uses the design wheelbase named beside it, which comes from the run's own data. Keep the saved front axle x and set rear x = front x − the design wheelbase (+x forward). Saved CAD axle spacing and shares remain visible as secondary detail.</p>
     <p id="copConventionFrameNote" class="cop-note">This illustrated frame is unverified for individual runs and STAR reports. The UV25 image is a visual reference; vertical heights are illustrative. Axle shares require defined vertical downforce and validated axle coordinates in the same frame. Values outside the axle span are not clamped to 0–100%.</p>
   </dialog>
   <footer><span>Built by UVic Formula</span><span>Runs on this computer. Videos on YouTube need internet.</span></footer>
